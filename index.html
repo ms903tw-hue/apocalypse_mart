@@ -261,6 +261,82 @@ body {
   color: #0e241b;
 }
 
+.act-btn.tut-highlight {
+  animation: tutPulse 0.75s ease-in-out infinite alternate;
+  box-shadow: 0 0 0 4px #ffffff, 0 0 22px #ffe07d, 0 4px 0 #182130;
+  z-index: 2;
+}
+
+.act-btn.tut-dim {
+  opacity: 0.42;
+  filter: grayscale(0.35);
+}
+
+@keyframes tutPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+
+/* 新手教學頂部指引橫幅 */
+.tut-banner {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 390px;
+  background: #fffbeb;
+  color: #1e293b;
+  border: 3px solid #182130;
+  border-radius: 14px;
+  padding: 9px 14px;
+  box-shadow: 0 5px 0 #182130;
+  text-align: center;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.tut-step {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  background: #ff6b4a;
+  color: #ffffff;
+  padding: 1px 8px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+}
+
+.tut-msg {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.rule-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #e2e8f0;
+  border: 2px solid #182130;
+  object-fit: cover;
+}
+
+.secondary-btn {
+  margin-top: 9px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 2px solid #1b2233;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 /* 覆蓋層卡片（漫畫風超商告示牌） */
 .overlay {
   position: absolute;
@@ -450,6 +526,12 @@ body {
       </div>
     </div>
 
+    <!-- 新手教學即時指引條 -->
+    <div id="tut-banner" class="tut-banner hidden">
+      <div id="tut-step" class="tut-step">新手教學 1 / 3</div>
+      <div id="tut-msg" class="tut-msg">乖巧喪屍想吃宵夜 → 往右滑或點「給宵夜」</div>
+    </div>
+
     <!-- 底部三個直覺按鈕（同時支援畫面上滑動/點擊） -->
     <div id="action-bar" class="action-bar hidden">
       <button id="btn-left" class="act-btn act-left" type="button">
@@ -478,21 +560,21 @@ body {
 
         <div class="rules-list">
           <div class="rule-row">
-            <span class="pill pill-green">右滑 →</span>
-            <div><strong>乖巧吃貨喪屍</strong>（青臉呆萌、點宵夜）：遞上御飯糰或茶葉蛋！</div>
+            <img id="icon-hungry" class="rule-avatar" alt="乖巧喪屍">
+            <div><span class="pill pill-green">右滑 → 給宵夜</span><br>乖巧吃貨喪屍，拿購物籃想買茶葉蛋。</div>
           </div>
           <div class="rule-row">
-            <span class="pill pill-red">← 左滑</span>
-            <div><strong>暴躁插隊喪屍</strong>（紫臉冒青筋、喊翻桌）：用掃把禮貌請出去！</div>
+            <img id="icon-rude" class="rule-avatar" alt="暴躁喪屍">
+            <div><span class="pill pill-red">← 左滑 趕出去</span><br>頭戴三角錐暴躁插隊，用掃把請出去！</div>
           </div>
           <div class="rule-row">
-            <span class="pill pill-gold">點擊 ☕</span>
-            <div><strong>熬夜爆肝人類</strong>（肉色臉超深黑眼圈、要載具）：給熱美式，別誤趕活人！</div>
+            <img id="icon-human" class="rule-avatar" alt="熬夜人類">
+            <div><span class="pill pill-gold">點擊 ☕ 熱美式</span><br>黑眼圈掛識別證是活人，給咖啡別誤趕！</div>
           </div>
         </div>
 
-        <button id="start-btn" class="primary-btn" type="button">打卡上班！</button>
-        <p class="hint-text">可直接左右滑動／輕點畫面，或點擊下方三個按鈕</p>
+        <button id="start-btn" class="primary-btn" type="button">打卡上班！（含3步教學）</button>
+        <p class="hint-text">在耐心條歸零前判斷，答錯或超時扣 1 顆星（共 3 顆）</p>
       </div>
     </div>
 
@@ -523,6 +605,7 @@ body {
         </div>
 
         <button id="restart-btn" class="primary-btn" type="button">再玩一次</button>
+        <button id="replay-tut-btn" class="secondary-btn" type="button">重看 3 步新手教學</button>
       </div>
     </div>
   </div>
@@ -856,6 +939,10 @@ body {
   const btnLeft = document.getElementById("btn-left");
   const btnMid = document.getElementById("btn-mid");
   const btnRight = document.getElementById("btn-right");
+  const tutBannerEl = document.getElementById("tut-banner");
+  const tutStepEl = document.getElementById("tut-step");
+  const tutMsgEl = document.getElementById("tut-msg");
+  const replayTutBtn = document.getElementById("replay-tut-btn");
 
   const startOverlay = document.getElementById("start-overlay");
   const startBtn = document.getElementById("start-btn");
@@ -883,6 +970,38 @@ body {
     img.src = ART_SRC[key];
     ART[key] = img;
   });
+
+  // 開始畫面規則區同步顯示精繪角色頭像
+  document.getElementById("icon-hungry").src = ART_SRC.hungry;
+  document.getElementById("icon-rude").src = ART_SRC.rude;
+  document.getElementById("icon-human").src = ART_SRC.human;
+
+  const TUTORIAL_STEPS = [
+    {
+      type: "hungry",
+      line: "腦…不對，要茶葉蛋！",
+      expected: "right",
+      title: "新手教學 1 / 3（不扣星）",
+      msg: "拿購物籃的乖巧喪屍 → 往右滑或點「給宵夜」"
+    },
+    {
+      type: "rude",
+      line: "讓我插隊！快點！！",
+      expected: "left",
+      title: "新手教學 2 / 3（不扣星）",
+      msg: "戴三角錐的暴躁插隊客 → 往左滑或點「趕出去」"
+    },
+    {
+      type: "human",
+      line: "可以刷載具嗎…好累…",
+      expected: "mid",
+      title: "新手教學 3 / 3（不扣星）",
+      msg: "黑眼圈掛識別證是活人！→ 輕點畫面或點「熱美式」"
+    }
+  ];
+
+  let tutorialStep = -1; // 0, 1, 2 為教學中，-1 為正式遊玩
+  let hasDoneTutorial = false;
 
   // 顧客台詞庫（輕鬆幽默、零血腥）
   const LINES = {
@@ -1010,7 +1129,42 @@ body {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  function updateTutorialUI() {
+    btnLeft.classList.remove("tut-highlight", "tut-dim");
+    btnMid.classList.remove("tut-highlight", "tut-dim");
+    btnRight.classList.remove("tut-highlight", "tut-dim");
+
+    if (tutorialStep < 0 || tutorialStep >= TUTORIAL_STEPS.length) {
+      tutBannerEl.classList.add("hidden");
+      return;
+    }
+
+    const t = TUTORIAL_STEPS[tutorialStep];
+    tutBannerEl.classList.remove("hidden");
+    tutStepEl.textContent = t.title;
+    tutMsgEl.textContent = t.msg;
+
+    btnLeft.classList.add(t.expected === "left" ? "tut-highlight" : "tut-dim");
+    btnMid.classList.add(t.expected === "mid" ? "tut-highlight" : "tut-dim");
+    btnRight.classList.add(t.expected === "right" ? "tut-highlight" : "tut-dim");
+  }
+
   function spawnCustomer() {
+    if (tutorialStep >= 0 && tutorialStep < TUTORIAL_STEPS.length) {
+      const t = TUTORIAL_STEPS[tutorialStep];
+      currentCustomer = {
+        type: t.type,
+        line: t.line,
+        patience: 99,
+        maxPatience: 99,
+        enterAnim: 1.0,
+        bobPhase: 0
+      };
+      dragOffsetX = 0;
+      updateTutorialUI();
+      return;
+    }
+
     const types = ["hungry", "rude", "human"];
     // 稍微提高乖巧與暴躁喪屍比例，同時保持熬夜人類的驚喜感
     const roll = Math.random();
@@ -1028,18 +1182,13 @@ body {
       patience: maxPatience,
       maxPatience: maxPatience,
       enterAnim: 1.0, // 1 -> 0 彈入動畫
-      bobPhase: Math.random() * Math.PI * 2,
-      hat: type === "rude" ? (Math.random() < 0.55 ? "cone" : "cap") : (Math.random() < 0.35 ? "bandaid" : "none"),
-      shirtColor: type === "human"
-        ? pickRandom(["#3b82f6", "#6366f1", "#475569"])
-        : type === "rude"
-        ? pickRandom(["#7f1d1d", "#581c87", "#3f3f46"])
-        : pickRandom(["#0f766e", "#1d4ed8", "#b45309"])
+      bobPhase: Math.random() * Math.PI * 2
     };
     dragOffsetX = 0;
+    updateTutorialUI();
   }
 
-  function resetGame() {
+  function resetGame(withTutorial) {
     score = 0;
     servedCount = 0;
     combo = 0;
@@ -1051,6 +1200,7 @@ body {
     bgmStep = 0;
     shakeTime = 0;
     shakeMag = 0;
+    tutorialStep = withTutorial ? 0 : -1;
 
     exitingCustomers = [];
     particles = [];
@@ -1063,9 +1213,10 @@ body {
     spawnCustomer();
   }
 
-  function startGame() {
+  function startGame(forceTutorial) {
     audio.unlock();
-    resetGame();
+    const runTut = forceTutorial === true ? true : !hasDoneTutorial;
+    resetGame(runTut);
     state = "playing";
     startOverlay.classList.add("hidden");
     gameoverOverlay.classList.add("hidden");
@@ -1124,6 +1275,58 @@ body {
     const c = currentCustomer;
     const expected = c.type === "hungry" ? "right" : c.type === "rude" ? "left" : "mid";
     const isCorrect = action === expected;
+
+    // 新手教學期間：答錯不扣星，溫柔引導；答對進下一步
+    if (tutorialStep >= 0) {
+      if (!isCorrect) {
+        audio.playWrong();
+        shakeTime = 0.14;
+        shakeMag = 4;
+        floatTexts.push({
+          x: W * 0.5,
+          y: 310,
+          text: "試試發光按鈕喔！",
+          color: "#ffe07d",
+          life: 0.9,
+          maxLife: 0.9
+        });
+        return;
+      }
+
+      if (action === "right") audio.playServeSnack(1);
+      else if (action === "left") audio.playSweepOut();
+      else audio.playServeCoffee(1);
+
+      exitingCustomers.push({
+        customer: c,
+        x: W * 0.5 + dragOffsetX,
+        y: COUNTER_Y + 8,
+        vx: action === "right" ? 560 : action === "left" ? -640 : 0,
+        vy: action === "mid" ? -360 : -180,
+        rot: 0,
+        vRot: action === "left" ? -9 : action === "right" ? 2 : 0.4,
+        life: 0.5,
+        reactLine: action === "left" ? "我走就是了！" : "太棒了！",
+        happy: action !== "left"
+      });
+      spawnBurst(W * 0.5, 410, "#ffe07d", 14);
+
+      tutorialStep += 1;
+      if (tutorialStep >= TUTORIAL_STEPS.length) {
+        tutorialStep = -1;
+        hasDoneTutorial = true;
+        floatTexts.push({
+          x: W * 0.5,
+          y: 280,
+          text: "學會了！正式開張！",
+          color: "#6ee7b7",
+          life: 1.25,
+          maxLife: 1.25
+        });
+      }
+      spawnCustomer();
+      return;
+    }
 
     if (isCorrect) {
       servedCount += 1;
@@ -1311,6 +1514,7 @@ body {
         currentCustomer.enterAnim = Math.max(0, currentCustomer.enterAnim - dt * 6.5);
       }
       currentCustomer.bobPhase += dt * (currentCustomer.type === "rude" ? 13 : 4.5);
+      if (tutorialStep >= 0) return;
       currentCustomer.patience -= dt;
 
       if (currentCustomer.patience <= 0) {
@@ -1438,7 +1642,7 @@ body {
   }
 
   function drawPatienceBar() {
-    if (state !== "playing" || !currentCustomer) return;
+    if (state !== "playing" || !currentCustomer || tutorialStep >= 0) return;
     const ratio = Math.max(0, currentCustomer.patience / currentCustomer.maxPatience);
     const barW = 260;
     const barH = 12;
@@ -1599,8 +1803,9 @@ body {
     }
   });
 
-  startBtn.addEventListener("click", startGame);
-  restartBtn.addEventListener("click", startGame);
+  startBtn.addEventListener("click", function () { startGame(false); });
+  restartBtn.addEventListener("click", function () { startGame(false); });
+  replayTutBtn.addEventListener("click", function () { startGame(true); });
 
   muteBtn.addEventListener("click", function () {
     audio.unlock();
