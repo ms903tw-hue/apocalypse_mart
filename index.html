@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>末日超商夜班</title>
+  <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #141926;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  color: #fffaf0;
+  touch-action: none;
+}
+
+#game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 20%, #242f49 0%, #101420 80%);
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  touch-action: none;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 頂部 HUD */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 14px 6px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.score-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  background: rgba(18, 25, 38, 0.82);
+  border: 2px solid #ffd56b;
+  border-radius: 12px;
+  padding: 4px 11px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.score-pill .label {
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.score-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffe07d;
+  font-variant-numeric: tabular-nums;
+}
+
+.shift-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #0ea5a0;
+  color: #ffffff;
+  border: 1.5px solid #132030;
+}
+
+.hud-center {
+  display: flex;
+  justify-content: center;
+  min-width: 72px;
+}
+
+.combo-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 10px;
+  background: #ff6b4a;
+  border: 2px solid #1b2233;
+  box-shadow: 0 3px 0 #1b2233;
+  transition: transform 0.1s ease;
+}
+
+.combo-pill.pop {
+  transform: scale(1.16) rotate(-2deg);
+}
+
+.combo-val {
+  font-size: 20px;
+  line-height: 1.05;
+  font-weight: 900;
+  color: #fffdf5;
+}
+
+.combo-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff0c2;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(18, 25, 38, 0.82);
+  border: 2px solid #3c4d6b;
+  border-radius: 12px;
+  padding: 4px 9px;
+}
+
+.star-icon {
+  font-size: 17px;
+  line-height: 1;
+  color: #ffd54f;
+  text-shadow: 0 1px 0 #7c4d00;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.star-icon.off {
+  color: #475569;
+  text-shadow: none;
+  opacity: 0.45;
+  transform: scale(0.84);
+}
+
+.icon-btn {
+  pointer-events: auto;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  border: 2px solid #1b2233;
+  background: #ffd56b;
+  color: #1b2233;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 #1b2233;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1b2233;
+}
+
+.icon-btn.muted {
+  background: #64748b;
+  color: #e2e8f0;
+}
+
+/* 底部快捷操作列（手機雙重直覺：可滑動也可直接點按鈕） */
+.action-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 410px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.act-btn {
+  border: 2.5px solid #182130;
+  border-radius: 14px;
+  padding: 10px 6px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #182130;
+  transition: transform 0.08s ease;
+  font-family: inherit;
+}
+
+.act-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #182130;
+}
+
+.act-btn .act-emoji {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.act-btn .act-title {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.act-btn .act-sub {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.act-left {
+  background: #ff7a6b;
+  color: #1f1414;
+}
+
+.act-mid {
+  background: #ffe07d;
+  color: #241b0c;
+}
+
+.act-right {
+  background: #6ee7b7;
+  color: #0e241b;
+}
+
+/* 覆蓋層卡片（漫畫風超商告示牌） */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(12, 16, 28, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 25;
+}
+
+.card {
+  width: 100%;
+  max-width: 365px;
+  padding: 22px 20px 20px;
+  border-radius: 20px;
+  background: #fffaf0;
+  color: #1e293b;
+  border: 3px solid #1b2233;
+  box-shadow: 0 10px 0 #1b2233, 0 20px 40px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.open-sign {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #0ea5a0;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  border: 2px solid #1b2233;
+  margin-bottom: 8px;
+}
+
+.game-title {
+  font-size: 30px;
+  font-weight: 900;
+  color: #182130;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.rule-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.pill {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1.5px solid #1b2233;
+  margin-top: 1px;
+}
+
+.pill-green { background: #6ee7b7; }
+.pill-red   { background: #ff7a6b; }
+.pill-gold  { background: #ffe07d; }
+
+.primary-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 2.5px solid #1b2233;
+  background: #ff6b4a;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #1b2233;
+  font-family: inherit;
+}
+
+.primary-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1b2233;
+}
+
+.hint-text {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.result-title {
+  font-size: 25px;
+  font-weight: 900;
+  color: #182130;
+  margin-bottom: 4px;
+}
+
+.result-rank {
+  font-size: 14px;
+  font-weight: 800;
+  color: #e14d2a;
+  margin-bottom: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.stat-box {
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 9px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.stat-num {
+  font-size: 21px;
+  font-weight: 900;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="末日超商夜班遊戲畫面"></canvas>
+
+    <!-- 遊戲中頂部資訊 -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="score-pill">
+          <span class="label">營業額</span>
+          <span id="score-val" class="score-val">0</span>
+        </div>
+        <div id="shift-badge" class="shift-badge">23:00 剛交班</div>
+      </div>
+
+      <div class="hud-center">
+        <div id="combo-pill" class="combo-pill hidden">
+          <span id="combo-val" class="combo-val">0</span>
+          <span class="combo-label">連擊</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="stars" class="stars" aria-label="剩餘評價星"></div>
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">
+          <span id="mute-icon">♪</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部三個直覺按鈕（同時支援畫面上滑動/點擊） -->
+    <div id="action-bar" class="action-bar hidden">
+      <button id="btn-left" class="act-btn act-left" type="button">
+        <span class="act-emoji">🧹</span>
+        <span class="act-title">趕出去</span>
+        <span class="act-sub">← 暴躁插隊</span>
+      </button>
+      <button id="btn-mid" class="act-btn act-mid" type="button">
+        <span class="act-emoji">☕</span>
+        <span class="act-title">熱美式</span>
+        <span class="act-sub">點 熬夜人類</span>
+      </button>
+      <button id="btn-right" class="act-btn act-right" type="button">
+        <span class="act-emoji">🍙</span>
+        <span class="act-title">給宵夜</span>
+        <span class="act-sub">乖巧喪屍 →</span>
+      </button>
+    </div>
+
+    <!-- 開始畫面 -->
+    <div id="start-overlay" class="overlay">
+      <div class="card">
+        <div class="open-sign">24H 末日照常營業</div>
+        <h1 class="game-title">末日超商夜班</h1>
+        <p class="subtitle">世界末日也得把這班上完！</p>
+
+        <div class="rules-list">
+          <div class="rule-row">
+            <span class="pill pill-green">右滑 →</span>
+            <div><strong>乖巧吃貨喪屍</strong>（青臉呆萌、點宵夜）：遞上御飯糰或茶葉蛋！</div>
+          </div>
+          <div class="rule-row">
+            <span class="pill pill-red">← 左滑</span>
+            <div><strong>暴躁插隊喪屍</strong>（紫臉冒青筋、喊翻桌）：用掃把禮貌請出去！</div>
+          </div>
+          <div class="rule-row">
+            <span class="pill pill-gold">點擊 ☕</span>
+            <div><strong>熬夜爆肝人類</strong>（肉色臉超深黑眼圈、要載具）：給熱美式，別誤趕活人！</div>
+          </div>
+        </div>
+
+        <button id="start-btn" class="primary-btn" type="button">打卡上班！</button>
+        <p class="hint-text">可直接左右滑動／輕點畫面，或點擊下方三個按鈕</p>
+      </div>
+    </div>
+
+    <!-- 結束畫面 -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card">
+        <div class="open-sign">夜班結束</div>
+        <h2 class="result-title">提早打烊啦！</h2>
+        <p id="result-rank" class="result-rank">菜鳥夜班工讀生</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">本次營業額</span>
+            <span id="final-score" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">服務客數</span>
+            <span id="final-served" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">最高連擊</span>
+            <span id="final-combo" class="stat-num">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">最佳紀錄</span>
+            <span id="best-score" class="stat-num">0</span>
+          </div>
+        </div>
+
+        <button id="restart-btn" class="primary-btn" type="button">再玩一次</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function (global) {
+  "use strict";
+
+  // 輕快俏皮的深夜超商放克爵士（C 大調五聲／布魯斯感）
+  const BASS_LINE = [
+    130.81, 0, 146.83, 164.81,
+    174.61, 0, 196.00, 164.81,
+    146.83, 0, 164.81, 174.61,
+    196.00, 196.00, 146.83, 130.81
+  ];
+
+  const LEAD_LINE = [
+    523.25, 0, 659.25, 587.33,
+    523.25, 440.00, 0, 392.00,
+    440.00, 523.25, 587.33, 0,
+    659.25, 587.33, 523.25, 0
+  ];
+
+  const CHORD_ROOTS = [261.63, 220.00, 174.61, 196.00];
+
+  class MartAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.noiseBuf = null;
+      this.muted = false;
+    }
+
+    unlock() {
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (!this.ctx) {
+        this.ctx = new AudioCtx();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.72;
+        this.master.connect(this.ctx.destination);
+        this._buildNoise();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(function () {});
+      }
+    }
+
+    _buildNoise() {
+      const len = Math.floor(this.ctx.sampleRate * 0.6);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this.noiseBuf = buf;
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      if (this.ctx && this.master) {
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.72, this.ctx.currentTime, 0.04);
+      }
+      return this.muted;
+    }
+
+    // 超商自動門經典雙音門鈴「叮咚！」
+    playDoorChime() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [659.25, 523.25, 392.00, 523.25, 587.33, 783.99];
+      const times = [0, 0.13, 0.26, 0.39, 0.52, 0.68];
+      for (let i = 0; i < notes.length; i++) {
+        const t = now + times[i];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(notes[i], t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      }
+    }
+
+    // 輕快超商夜班背景節奏（每八分音符觸發）
+    playBgmStep(step, shiftIdx) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const s = step % 16;
+
+      // 低音電貝斯（俏皮彈跳）
+      const bass = BASS_LINE[s];
+      if (bass > 0) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(bass, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.12, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      // 輕快爵士小鼓／鈸
+      if (s % 4 === 0) {
+        const kOsc = this.ctx.createOscillator();
+        const kGain = this.ctx.createGain();
+        kOsc.type = "sine";
+        kOsc.frequency.setValueAtTime(118, now);
+        kOsc.frequency.exponentialRampToValueAtTime(46, now + 0.09);
+        kGain.gain.setValueAtTime(0.14, now);
+        kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        kOsc.connect(kGain);
+        kGain.connect(this.master);
+        kOsc.start(now);
+        kOsc.stop(now + 0.12);
+      } else if (s % 2 === 1 && this.noiseBuf) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 6200;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(shiftIdx >= 1 ? 0.038 : 0.024, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+        src.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(this.master);
+        src.start(now, 0, 0.05);
+      }
+
+      // 電鋼琴和弦點綴（每 4 拍）
+      if (s % 4 === 0) {
+        const root = CHORD_ROOTS[Math.floor(s / 4)];
+        const chord = [root, root * 1.25, root * 1.5];
+        for (let i = 0; i < chord.length; i++) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(chord[i], now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.032, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }
+      }
+
+      // 俏皮木琴主旋律（宵夜尖峰以上更活躍）
+      const lead = LEAD_LINE[s];
+      if (lead > 0 && (shiftIdx >= 1 || s % 2 === 0)) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(lead, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.065, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    // 右滑給宵夜：條碼機「嗶！」＋愉快升音
+    playServeSnack(combo) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const boost = Math.min(combo * 18, 220);
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(1650, now);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.08);
+
+      const osc2 = this.ctx.createOscillator();
+      const g2 = this.ctx.createGain();
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(523.25 + boost, now + 0.05);
+      osc2.frequency.exponentialRampToValueAtTime(783.99 + boost, now + 0.16);
+      g2.gain.setValueAtTime(0.14, now + 0.05);
+      g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+      osc2.connect(g2);
+      g2.connect(this.master);
+      osc2.start(now + 0.05);
+      osc2.stop(now + 0.21);
+    }
+
+    // 左滑掃把趕走：卡通「咻！啪！」飛出音效
+    playSweepOut() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+
+      if (this.noiseBuf) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(450, now);
+        bp.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(this.master);
+        src.start(now, 0, 0.17);
+      }
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(640, now + 0.04);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.24);
+      gain.gain.setValueAtTime(0.15, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now + 0.04);
+      osc.stop(now + 0.26);
+    }
+
+    // 點擊給熱美式：溫暖雙音提神鈴
+    playServeCoffee(combo) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const boost = Math.min(combo * 14, 180);
+      const freqs = [587.33 + boost, 880.00 + boost];
+      for (let i = 0; i < freqs.length; i++) {
+        const t = now + i * 0.065;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freqs[i], t);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      }
+    }
+
+    // 判斷失誤：搞笑走音「噗喔～」
+    playWrong() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(230, now);
+      osc.frequency.linearRampToValueAtTime(170, now + 0.12);
+      osc.frequency.linearRampToValueAtTime(115, now + 0.28);
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 650;
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(lp);
+      lp.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.32);
+    }
+
+    playGameOver() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [392.00, 369.99, 349.23, 261.63];
+      for (let i = 0; i < notes.length; i++) {
+        const t = now + i * 0.15;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(notes[i], t);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.35);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      }
+    }
+  }
+
+  global.MartAudio = MartAudio;
+})(window);
+  </script>
+
+  <script>
+(function () {
+  "use strict";
+
+  const W = 450;
+  const H = 800;
+  const MAX_STARS = 3;
+  const STORAGE_KEY = "apocalypse_mart_best_v1";
+
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const hudEl = document.getElementById("hud");
+  const actionBarEl = document.getElementById("action-bar");
+  const scoreValEl = document.getElementById("score-val");
+  const shiftBadgeEl = document.getElementById("shift-badge");
+  const comboPillEl = document.getElementById("combo-pill");
+  const comboValEl = document.getElementById("combo-val");
+  const starsEl = document.getElementById("stars");
+  const muteBtn = document.getElementById("mute-btn");
+  const muteIcon = document.getElementById("mute-icon");
+
+  const btnLeft = document.getElementById("btn-left");
+  const btnMid = document.getElementById("btn-mid");
+  const btnRight = document.getElementById("btn-right");
+
+  const startOverlay = document.getElementById("start-overlay");
+  const startBtn = document.getElementById("start-btn");
+  const gameoverOverlay = document.getElementById("gameover-overlay");
+  const restartBtn = document.getElementById("restart-btn");
+  const resultRankEl = document.getElementById("result-rank");
+  const finalScoreEl = document.getElementById("final-score");
+  const finalServedEl = document.getElementById("final-served");
+  const finalComboEl = document.getElementById("final-combo");
+  const bestScoreEl = document.getElementById("best-score");
+
+  const audio = new window.MartAudio();
+
+  // 顧客台詞庫（輕鬆幽默、零血腥）
+  const LINES = {
+    hungry: [
+      "腦…不對，茶葉蛋！",
+      "御飯糰幫我微波～",
+      "布丁要附湯匙喔",
+      "關東煮要白蘿蔔…",
+      "宵夜不會變胖吧？",
+      "熱狗幫我加番茄醬",
+      "我要兩個肉包…"
+    ],
+    rude: [
+      "讓我插隊！快點！",
+      "不給吃就翻桌喔！",
+      "整鍋茶葉蛋端走！",
+      "我要咬收銀機！！",
+      "誰管你排隊，吼！",
+      "末日應該免費吧！"
+    ],
+    human: [
+      "可以刷載具嗎…",
+      "大冰美，去冰謝謝",
+      "我只是三天沒睡…",
+      "統編幫我打一下",
+      "別掃我！我是活人！",
+      "明天還有早會嗚嗚",
+      "集點卡在手機裡…"
+    ]
+  };
+
+  const SHIFTS = [
+    { name: "23:00 剛交班", minServed: 0, patience: 3.9, bpm: 112 },
+    { name: "01:00 宵夜尖峰", minServed: 7, patience: 3.0, bpm: 122 },
+    { name: "03:00 喪屍團購", minServed: 16, patience: 2.3, bpm: 134 },
+    { name: "05:00 天亮極限", minServed: 28, patience: 1.8, bpm: 146 }
+  ];
+
+  // 遊戲狀態
+  let state = "title"; // title | playing | gameover
+  let bestScore = loadBest();
+  let score = 0;
+  let servedCount = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let stars = MAX_STARS;
+  let shiftIdx = 0;
+  let elapsed = 0;
+  let bgmTimer = 0;
+  let bgmStep = 0;
+  let shakeTime = 0;
+  let shakeMag = 0;
+
+  let currentCustomer = null;
+  let exitingCustomers = [];
+  let particles = [];
+  let floatTexts = [];
+  let dragOffsetX = 0;
+  let pointerState = null;
+
+  function loadBest() {
+    try {
+      const v = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+      return isNaN(v) ? 0 : v;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function saveBest(v) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(v));
+    } catch (e) {}
+  }
+
+  function resize() {
+    const shell = document.getElementById("game-shell");
+    const availW = shell.clientWidth;
+    const availH = shell.clientHeight;
+    const ratio = W / H;
+
+    let dw = availW;
+    let dh = availW / ratio;
+    if (dh > availH) {
+      dh = availH;
+      dw = availH * ratio;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = Math.floor(dw) + "px";
+    canvas.style.height = Math.floor(dh) + "px";
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function renderStarsHUD() {
+    starsEl.innerHTML = "";
+    for (let i = 0; i < MAX_STARS; i++) {
+      const s = document.createElement("span");
+      s.className = "star-icon" + (i < stars ? "" : " off");
+      s.textContent = "★";
+      starsEl.appendChild(s);
+    }
+  }
+
+  function updateHUD() {
+    scoreValEl.textContent = String(score);
+    shiftBadgeEl.textContent = SHIFTS[shiftIdx].name;
+    if (combo >= 2) {
+      comboPillEl.classList.remove("hidden");
+      comboValEl.textContent = String(combo);
+    } else {
+      comboPillEl.classList.add("hidden");
+    }
+  }
+
+  function popCombo() {
+    comboPillEl.classList.remove("pop");
+    void comboPillEl.offsetWidth;
+    comboPillEl.classList.add("pop");
+  }
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function spawnCustomer() {
+    const types = ["hungry", "rude", "human"];
+    // 稍微提高乖巧與暴躁喪屍比例，同時保持熬夜人類的驚喜感
+    const roll = Math.random();
+    let type = types[0];
+    if (roll < 0.38) type = "hungry";
+    else if (roll < 0.72) type = "rude";
+    else type = "human";
+
+    const shift = SHIFTS[shiftIdx];
+    const maxPatience = shift.patience;
+
+    currentCustomer = {
+      type: type,
+      line: pickRandom(LINES[type]),
+      patience: maxPatience,
+      maxPatience: maxPatience,
+      enterAnim: 1.0, // 1 -> 0 彈入動畫
+      bobPhase: Math.random() * Math.PI * 2,
+      hat: type === "rude" ? (Math.random() < 0.55 ? "cone" : "cap") : (Math.random() < 0.35 ? "bandaid" : "none"),
+      shirtColor: type === "human"
+        ? pickRandom(["#3b82f6", "#6366f1", "#475569"])
+        : type === "rude"
+        ? pickRandom(["#7f1d1d", "#581c87", "#3f3f46"])
+        : pickRandom(["#0f766e", "#1d4ed8", "#b45309"])
+    };
+    dragOffsetX = 0;
+  }
+
+  function resetGame() {
+    score = 0;
+    servedCount = 0;
+    combo = 0;
+    maxCombo = 0;
+    stars = MAX_STARS;
+    shiftIdx = 0;
+    elapsed = 0;
+    bgmTimer = 0;
+    bgmStep = 0;
+    shakeTime = 0;
+    shakeMag = 0;
+
+    exitingCustomers = [];
+    particles = [];
+    floatTexts = [];
+    dragOffsetX = 0;
+    pointerState = null;
+
+    renderStarsHUD();
+    updateHUD();
+    spawnCustomer();
+  }
+
+  function startGame() {
+    audio.unlock();
+    resetGame();
+    state = "playing";
+    startOverlay.classList.add("hidden");
+    gameoverOverlay.classList.add("hidden");
+    hudEl.classList.remove("hidden");
+    actionBarEl.classList.remove("hidden");
+    audio.playDoorChime();
+  }
+
+  function endGame() {
+    state = "gameover";
+    audio.playGameOver();
+
+    if (score > bestScore) {
+      bestScore = score;
+      saveBest(bestScore);
+    }
+
+    finalScoreEl.textContent = String(score);
+    finalServedEl.textContent = String(servedCount);
+    finalComboEl.textContent = String(maxCombo);
+    bestScoreEl.textContent = String(bestScore);
+
+    let rank = "菜鳥夜班工讀生";
+    if (score >= 4200) rank = "末日傳說金牌店長";
+    else if (score >= 2500) rank = "超商掃把武林盟主";
+    else if (score >= 1300) rank = "淡定夜班老手";
+    else if (score >= 500) rank = "熬夜咖啡救世主";
+    resultRankEl.textContent = rank;
+
+    hudEl.classList.add("hidden");
+    actionBarEl.classList.add("hidden");
+    gameoverOverlay.classList.remove("hidden");
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 70 + Math.random() * 160;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        r: 4 + Math.random() * 5,
+        color: color,
+        life: 0.55 + Math.random() * 0.25,
+        maxLife: 0.8
+      });
+    }
+  }
+
+  // action: "right" (給宵夜) | "left" (趕走) | "mid" (給熱美式)
+  function handleDecision(action) {
+    if (state !== "playing" || !currentCustomer) return;
+
+    const c = currentCustomer;
+    const expected = c.type === "hungry" ? "right" : c.type === "rude" ? "left" : "mid";
+    const isCorrect = action === expected;
+
+    if (isCorrect) {
+      servedCount += 1;
+      combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
+
+      // 越快處理分數越高（純技巧獎勵）
+      const speedBonus = Math.round((c.patience / c.maxPatience) * 60);
+      const gain = 100 + combo * 12 + speedBonus;
+      score += gain;
+
+      // 檢查是否進入下一時段
+      for (let i = SHIFTS.length - 1; i >= 0; i--) {
+        if (servedCount >= SHIFTS[i].minServed) {
+          if (shiftIdx !== i) {
+            shiftIdx = i;
+            floatTexts.push({
+              x: W * 0.5,
+              y: 175,
+              text: "進入 " + SHIFTS[i].name + "！",
+              color: "#ffe07d",
+              life: 1.3,
+              maxLife: 1.3
+            });
+          }
+          break;
+        }
+      }
+
+      let exitVx = 0;
+      let exitVy = -120;
+      let exitRot = 0;
+      let reactLine = "超讚！";
+      let burstColor = "#6ee7b7";
+
+      if (action === "right") {
+        audio.playServeSnack(combo);
+        exitVx = 560;
+        exitRot = 2.2;
+        reactLine = "真香…謝謝！";
+        burstColor = "#6ee7b7";
+      } else if (action === "left") {
+        audio.playSweepOut();
+        exitVx = -640;
+        exitVy = -260;
+        exitRot = -9.5;
+        reactLine = "我會給一星負評—！";
+        burstColor = "#ff7a6b";
+      } else {
+        audio.playServeCoffee(combo);
+        exitVx = 0;
+        exitVy = -380;
+        exitRot = 0.5;
+        reactLine = "喝完活過來了！";
+        burstColor = "#ffe07d";
+      }
+
+      exitingCustomers.push({
+        customer: c,
+        x: W * 0.5 + dragOffsetX,
+        y: 445,
+        vx: exitVx,
+        vy: exitVy,
+        rot: 0,
+        vRot: exitRot,
+        life: 0.55,
+        reactLine: reactLine,
+        happy: action !== "left"
+      });
+
+      spawnBurst(W * 0.5, 410, burstColor, 14);
+      floatTexts.push({
+        x: W * 0.5,
+        y: 315,
+        text: "+" + gain,
+        color: burstColor,
+        life: 0.72,
+        maxLife: 0.72
+      });
+
+      updateHUD();
+      popCombo();
+      spawnCustomer();
+    } else {
+      // 判斷失誤
+      stars -= 1;
+      combo = 0;
+      shakeTime = 0.28;
+      shakeMag = 9;
+      audio.playWrong();
+      renderStarsHUD();
+      updateHUD();
+
+      let errMsg = "搞錯啦！";
+      if (c.type === "human" && action === "left") errMsg = "那是活人啊！";
+      else if (c.type === "rude" && action === "right") errMsg = "整鍋被搶走啦！";
+      else if (c.type === "rude" && action === "mid") errMsg = "他不想喝咖啡！";
+      else if (c.type === "hungry" && action === "left") errMsg = "他明明乖乖排隊！";
+      else if (c.type === "hungry" && action === "mid") errMsg = "他想吃茶葉蛋！";
+      else if (c.type === "human" && action === "right") errMsg = "他只想喝黑咖啡！";
+
+      exitingCustomers.push({
+        customer: c,
+        x: W * 0.5 + dragOffsetX,
+        y: 445,
+        vx: action === "left" ? -380 : 380,
+        vy: -140,
+        rot: 0,
+        vRot: action === "left" ? -5 : 5,
+        life: 0.45,
+        reactLine: "？？？",
+        happy: false
+      });
+
+      spawnBurst(W * 0.5, 410, "#ff5c5c", 14);
+      floatTexts.push({
+        x: W * 0.5,
+        y: 310,
+        text: errMsg,
+        color: "#ff8080",
+        life: 0.95,
+        maxLife: 0.95
+      });
+
+      if (stars <= 0) {
+        currentCustomer = null;
+        endGame();
+      } else {
+        spawnCustomer();
+      }
+    }
+  }
+
+  function update(dt) {
+    elapsed += dt;
+
+    // 離場動畫更新
+    for (let i = exitingCustomers.length - 1; i >= 0; i--) {
+      const ex = exitingCustomers[i];
+      ex.life -= dt;
+      ex.x += ex.vx * dt;
+      ex.y += ex.vy * dt;
+      ex.vy += 420 * dt;
+      ex.rot += ex.vRot * dt;
+      if (ex.life <= 0) exitingCustomers.splice(i, 1);
+    }
+
+    // 粒子更新
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // 浮動文字更新
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life -= dt;
+      ft.y -= 44 * dt;
+      if (ft.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+    }
+
+    if (state !== "playing") return;
+
+    // 背景音樂八分音符步進
+    const shift = SHIFTS[shiftIdx];
+    const stepDur = 30 / shift.bpm;
+    bgmTimer += dt;
+    if (bgmTimer >= stepDur) {
+      bgmTimer -= stepDur;
+      audio.playBgmStep(bgmStep, shiftIdx);
+      bgmStep += 1;
+    }
+
+    // 目前顧客耐心倒數
+    if (currentCustomer) {
+      if (currentCustomer.enterAnim > 0) {
+        currentCustomer.enterAnim = Math.max(0, currentCustomer.enterAnim - dt * 6.5);
+      }
+      currentCustomer.bobPhase += dt * (currentCustomer.type === "rude" ? 13 : 4.5);
+      currentCustomer.patience -= dt;
+
+      if (currentCustomer.patience <= 0) {
+        // 等太久氣跑
+        stars -= 1;
+        combo = 0;
+        shakeTime = 0.25;
+        shakeMag = 8;
+        audio.playWrong();
+        renderStarsHUD();
+        updateHUD();
+
+        floatTexts.push({
+          x: W * 0.5,
+          y: 315,
+          text: "等太久跑掉啦！",
+          color: "#ff8080",
+          life: 0.9,
+          maxLife: 0.9
+        });
+
+        if (stars <= 0) {
+          currentCustomer = null;
+          endGame();
+        } else {
+          spawnCustomer();
+        }
+      }
+    }
+  }
+
+  // ===== 漫畫風深夜超商繪製 =====
+
+  function drawStoreBackground() {
+    // 窗外末日紫藍夜空
+    const sky = ctx.createLinearGradient(0, 0, 0, 340);
+    sky.addColorStop(0, "#151a30");
+    sky.addColorStop(1, "#2b2548");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, 340);
+
+    // 可愛斜月與星星
+    ctx.fillStyle = "#fff1b8";
+    ctx.beginPath();
+    ctx.arc(375, 115, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1d1f3a";
+    ctx.beginPath();
+    ctx.arc(386, 108, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 窗外遠景城市剪影
+    ctx.fillStyle = "#121526";
+    const buildings = [
+      [0, 195, 58, 150], [52, 220, 65, 125], [112, 180, 50, 165],
+      [285, 200, 62, 145], [342, 175, 55, 170], [392, 215, 65, 130]
+    ];
+    for (let i = 0; i < buildings.length; i++) {
+      const b = buildings[i];
+      ctx.fillRect(b[0], b[1], b[2], b[3]);
+    }
+
+    // 超商上方招牌彩條（經典綠白橘條紋）
+    ctx.fillStyle = "#0ea5a0";
+    ctx.fillRect(0, 0, W, 76);
+    ctx.fillStyle = "#ff7849";
+    ctx.fillRect(0, 76, W, 10);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 86, W, 6);
+
+    // 店內側牆與溫暖貨架
+    ctx.fillStyle = "#e6edf5";
+    ctx.fillRect(0, 92, 54, 480);
+    ctx.fillRect(W - 54, 92, 54, 480);
+
+    // 自動門玻璃框
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(54, 92, W - 108, 440);
+
+    // 店內天花板日光燈光暈（高連擊變暖金色）
+    const fever = combo >= 10;
+    const lampGrad = ctx.createRadialGradient(W * 0.5, 110, 15, W * 0.5, 250, 290);
+    lampGrad.addColorStop(0, fever ? "rgba(255, 224, 110, 0.34)" : "rgba(255, 252, 230, 0.22)");
+    lampGrad.addColorStop(1, "rgba(255, 252, 230, 0)");
+    ctx.fillStyle = lampGrad;
+    ctx.fillRect(0, 92, W, 450);
+
+    // 左側茶葉蛋鍋小插畫
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(8, 280, 38, 18);
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(10, 296, 34, 24);
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(6, 320, 42, 34);
+
+    // 右側咖啡機小插畫
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(W - 46, 275, 38, 72);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(W - 40, 284, 10, 6);
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(W - 26, 284, 10, 6);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(W - 40, 302, 26, 34);
+
+    // 櫃檯桌面
+    ctx.fillStyle = "#f5d7a1";
+    ctx.fillRect(0, 520, W, 280);
+    ctx.fillStyle = "#d9a962";
+    ctx.fillRect(0, 520, W, 16);
+    ctx.strokeStyle = "#1b2233";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 520);
+    ctx.lineTo(W, 520);
+    ctx.stroke();
+
+    // 櫃檯上收銀機剪影（右下角裝飾）
+    ctx.fillStyle = "#475569";
+    ctx.strokeStyle = "#1b2233";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(W - 102, 544, 82, 50, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(W - 92, 552, 62, 16);
+  }
+
+  function drawCharacter(c, cx, cy, rot, reactLine, isHappyExit) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+
+    const isRude = c.type === "rude";
+    const isHuman = c.type === "human";
+
+    // 暴躁喪屍背後淡淡紅警示光
+    if (isRude && !reactLine) {
+      const warn = ctx.createRadialGradient(0, -60, 20, 0, -60, 125);
+      warn.addColorStop(0, "rgba(255, 85, 85, 0.32)");
+      warn.addColorStop(1, "rgba(255, 85, 85, 0)");
+      ctx.fillStyle = warn;
+      ctx.beginPath();
+      ctx.arc(0, -60, 125, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 身體衣服
+    ctx.fillStyle = c.shirtColor;
+    ctx.strokeStyle = "#182130";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-62, 12, 124, 96, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    // 熬夜人類胸前掛識別證（明確辨識線索）
+    if (isHuman) {
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-18, 12);
+      ctx.lineTo(0, 48);
+      ctx.lineTo(18, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-14, 46, 28, 22);
+      ctx.strokeRect(-14, 46, 28, 22);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(-9, 51, 18, 5);
+    }
+
+    // 臉部底色
+    const skin = isHuman ? "#f7cfa8" : isRude ? "#8c7aa9" : "#9bd49b";
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = "#182130";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.arc(0, -52, 64, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 頭髮／呆毛／頭飾
+    if (isHuman) {
+      // 亂翹熬夜黑髮
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, -76, 56, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-45, -90);
+      ctx.lineTo(-22, -134);
+      ctx.lineTo(-4, -104);
+      ctx.lineTo(16, -138);
+      ctx.lineTo(34, -98);
+      ctx.lineTo(52, -120);
+      ctx.lineTo(54, -84);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (isRude) {
+      // 暴躁青筋記號
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(30, -98);
+      ctx.lineTo(38, -90);
+      ctx.moveTo(38, -98);
+      ctx.lineTo(30, -90);
+      ctx.stroke();
+
+      if (c.hat === "cone") {
+        // 頭戴搞笑三角錐
+        ctx.fillStyle = "#f97316";
+        ctx.strokeStyle = "#182130";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-36, -102);
+        ctx.lineTo(0, -162);
+        ctx.lineTo(36, -102);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-16, -126, 32, 9);
+      }
+    } else {
+      // 乖巧喪屍頭上小呆毛或可愛 OK 繃
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, -116);
+      ctx.quadraticCurveTo(16, -142, 28, -124);
+      ctx.stroke();
+
+      if (c.hat === "bandaid") {
+        ctx.save();
+        ctx.translate(-26, -86);
+        ctx.rotate(-0.4);
+        ctx.fillStyle = "#fde68a";
+        ctx.strokeStyle = "#182130";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-16, -7, 32, 14);
+        ctx.strokeRect(-16, -7, 32, 14);
+        ctx.restore();
+      }
+    }
+
+    // 眼睛與表情
+    if (isHappyExit) {
+      // 開心笑眼
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(-22, -52, 12, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(22, -52, 12, Math.PI, Math.PI * 2);
+      ctx.stroke();
+    } else if (isHuman) {
+      // 超深黑眼圈＋眼神死
+      ctx.fillStyle = "rgba(67, 56, 110, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(-22, -45, 16, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(22, -45, 16, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(-22, -52, 11, 0, Math.PI * 2);
+      ctx.arc(22, -52, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 半閉眼皮
+      ctx.fillStyle = skin;
+      ctx.fillRect(-34, -64, 24, 10);
+      ctx.fillRect(10, -64, 24, 10);
+
+      ctx.fillStyle = "#182130";
+      ctx.beginPath();
+      ctx.arc(-22, -50, 3.5, 0, Math.PI * 2);
+      ctx.arc(22, -50, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (isRude) {
+      // 生氣倒八字眉＋怒眼
+      ctx.fillStyle = "#fff5f5";
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(-22, -52, 12, 0, Math.PI * 2);
+      ctx.arc(22, -52, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.arc(-20, -52, 4.5, 0, Math.PI * 2);
+      ctx.arc(20, -52, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-38, -70);
+      ctx.lineTo(-8, -58);
+      ctx.moveTo(38, -70);
+      ctx.lineTo(8, -58);
+      ctx.stroke();
+    } else {
+      // 乖巧喪屍：呆萌大小眼
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(-22, -54, 14, 0, Math.PI * 2);
+      ctx.arc(22, -50, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#182130";
+      ctx.beginPath();
+      ctx.arc(-20, -54, 4.5, 0, Math.PI * 2);
+      ctx.arc(21, -50, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 嘴巴
+    ctx.strokeStyle = "#182130";
+    ctx.lineWidth = 3.8;
+    if (isHappyExit) {
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.arc(0, -24, 14, 0, Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    } else if (isRude) {
+      ctx.fillStyle = "#450a0a";
+      ctx.beginPath();
+      ctx.roundRect(-24, -30, 48, 22, 8);
+      ctx.fill();
+      ctx.stroke();
+      // 卡通小尖牙
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-16, -30, 9, 8);
+      ctx.fillRect(7, -30, 9, 8);
+    } else if (isHuman) {
+      ctx.beginPath();
+      ctx.moveTo(-14, -20);
+      ctx.quadraticCurveTo(0, -24, 14, -20);
+      ctx.stroke();
+    } else {
+      // 乖巧喪屍微張嘴＋可愛小口水
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.ellipse(0, -22, 13, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#7dd3fc";
+      ctx.beginPath();
+      ctx.arc(11, -11, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 對話氣泡
+    const bubbleText = reactLine || c.line;
+    ctx.save();
+    ctx.translate(0, -162);
+    ctx.font = 'bold 18px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+    const textW = ctx.measureText(bubbleText).width;
+    const bw = Math.max(150, textW + 34);
+    const bh = 46;
+
+    ctx.fillStyle = isRude && !reactLine ? "#ffe4e6" : "#ffffff";
+    ctx.strokeStyle = "#182130";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // 氣泡小尾巴
+    ctx.beginPath();
+    ctx.moveTo(-9, bh * 0.5 - 2);
+    ctx.lineTo(0, bh * 0.5 + 12);
+    ctx.lineTo(9, bh * 0.5 - 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isRude && !reactLine ? "#b91c1c" : "#182130";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(bubbleText, 0, 1);
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawPatienceBar() {
+    if (state !== "playing" || !currentCustomer) return;
+    const ratio = Math.max(0, currentCustomer.patience / currentCustomer.maxPatience);
+    const barW = 280;
+    const barH = 14;
+    const x = (W - barW) * 0.5;
+    const y = 556;
+
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.roundRect(x - 3, y - 3, barW + 6, barH + 6, 10);
+    ctx.fill();
+
+    ctx.fillStyle = ratio > 0.45 ? "#22c55e" : ratio > 0.22 ? "#f59e0b" : "#ef4444";
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW * ratio, barH, 7);
+    ctx.fill();
+
+    ctx.fillStyle = "#1e293b";
+    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("顧客耐心值", W * 0.5, y - 10);
+  }
+
+  function render() {
+    ctx.save();
+    if (shakeTime > 0) {
+      ctx.translate((Math.random() - 0.5) * 2 * shakeMag, (Math.random() - 0.5) * 2 * shakeMag);
+    }
+
+    drawStoreBackground();
+
+    // 繪製離場中顧客
+    for (let i = 0; i < exitingCustomers.length; i++) {
+      const ex = exitingCustomers[i];
+      drawCharacter(ex.customer, ex.x, ex.y, ex.rot, ex.reactLine, ex.happy);
+    }
+
+    // 繪製目前櫃檯前顧客
+    if (currentCustomer) {
+      const popScale = 1 - currentCustomer.enterAnim * 0.28;
+      const bobY = Math.sin(currentCustomer.bobPhase) * (currentCustomer.type === "rude" ? 5 : 3);
+      const jitterX = currentCustomer.type === "rude" ? Math.cos(currentCustomer.bobPhase * 1.4) * 3.5 : 0;
+
+      ctx.save();
+      ctx.translate(W * 0.5 + dragOffsetX + jitterX, 445 + bobY + currentCustomer.enterAnim * 70);
+      ctx.scale(popScale, popScale);
+      drawCharacter(currentCustomer, 0, 0, dragOffsetX * 0.0022, null, false);
+      ctx.restore();
+
+      // 拖曳方向視覺提示章
+      if (Math.abs(dragOffsetX) > 28) {
+        ctx.save();
+        ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = "center";
+        if (dragOffsetX > 0) {
+          ctx.fillStyle = "#10b981";
+          ctx.fillText("給宵夜 →", W * 0.5 + 90, 250);
+        } else {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillText("← 掃把趕走", W * 0.5 - 90, 250);
+        }
+        ctx.restore();
+      }
+    }
+
+    drawPatienceBar();
+
+    // 粒子
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 浮動文字
+    ctx.textAlign = "center";
+    ctx.font = '900 24px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+    for (let i = 0; i < floatTexts.length; i++) {
+      const ft = floatTexts[i];
+      const a = Math.max(0, ft.life / ft.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#182130";
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // ===== 觸控滑動 / 點擊輸入 =====
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (state !== "playing") return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    pointerState = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now()
+    };
+  });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (state !== "playing" || !pointerState || e.pointerId !== pointerState.id) return;
+    e.preventDefault();
+    const dx = e.clientX - pointerState.startX;
+    dragOffsetX = Math.max(-130, Math.min(130, dx * 0.9));
+  });
+
+  function finishPointer(e) {
+    if (!pointerState || e.pointerId !== pointerState.id) return;
+    const dx = e.clientX - pointerState.startX;
+    const dy = e.clientY - pointerState.startY;
+    const dt = performance.now() - pointerState.startTime;
+    pointerState = null;
+
+    if (dx > 46) {
+      handleDecision("right");
+    } else if (dx < -46) {
+      handleDecision("left");
+    } else if (Math.abs(dx) < 20 && Math.abs(dy) < 20 && dt < 320) {
+      handleDecision("mid");
+    }
+    dragOffsetX = 0;
+  }
+
+  canvas.addEventListener("pointerup", finishPointer);
+  canvas.addEventListener("pointercancel", function () {
+    pointerState = null;
+    dragOffsetX = 0;
+  });
+
+  // 底部快捷按鈕
+  btnLeft.addEventListener("click", function () { handleDecision("left"); });
+  btnMid.addEventListener("click", function () { handleDecision("mid"); });
+  btnRight.addEventListener("click", function () { handleDecision("right"); });
+
+  // 鍵盤支援（電腦試玩超順手）
+  window.addEventListener("keydown", function (e) {
+    if (state !== "playing") return;
+    if (e.code === "ArrowLeft" || e.code === "KeyA") handleDecision("left");
+    else if (e.code === "ArrowRight" || e.code === "KeyD") handleDecision("right");
+    else if (e.code === "Space" || e.code === "ArrowDown" || e.code === "KeyS") {
+      e.preventDefault();
+      handleDecision("mid");
+    }
+  });
+
+  startBtn.addEventListener("click", startGame);
+  restartBtn.addEventListener("click", startGame);
+
+  muteBtn.addEventListener("click", function () {
+    audio.unlock();
+    const muted = audio.toggleMute();
+    muteBtn.classList.toggle("muted", muted);
+    muteIcon.textContent = muted ? "×" : "♪";
+  });
+
+  window.addEventListener("resize", resize);
+
+  // 主迴圈
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    render();
+    window.requestAnimationFrame(loop);
+  }
+
+  resize();
+  renderStarsHUD();
+  spawnCustomer();
+  window.requestAnimationFrame(loop);
+})();
+  </script>
+</body>
+</html>
