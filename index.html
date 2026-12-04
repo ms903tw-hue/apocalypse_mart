@@ -1068,11 +1068,39 @@ body {
     ART[key] = img;
   });
 
-  // 開始畫面規則區同步顯示精繪角色頭像
+  // 開始畫面規則區同步顯示精繪角色頭像（第 4 格即時合成「頭頂冰袋重感冒」頭像）
   document.getElementById("icon-hungry").src = ART_SRC.hungry;
   document.getElementById("icon-rude").src = ART_SRC.rude;
   document.getElementById("icon-human").src = ART_SRC.human;
-  document.getElementById("icon-sneeze").src = ART_SRC.hungry;
+  ART.hungry.addEventListener("load", function () {
+    const c = document.createElement("canvas");
+    c.width = 160;
+    c.height = 160;
+    const g = c.getContext("2d");
+    g.drawImage(ART.hungry, 0, 14, 160, 160);
+    // 頭頂冰袋縮圖
+    g.save();
+    g.translate(80, 26);
+    g.rotate(-0.08);
+    g.fillStyle = "#60a5fa";
+    g.strokeStyle = "#182130";
+    g.lineWidth = 4;
+    g.beginPath();
+    g.ellipse(0, 6, 32, 16, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#ef4444";
+    g.fillRect(-10, -14, 20, 7);
+    g.strokeRect(-10, -14, 20, 7);
+    g.restore();
+    // 紅暈
+    g.fillStyle = "rgba(255, 80, 100, 0.38)";
+    g.beginPath();
+    g.arc(62, 74, 14, 0, Math.PI * 2);
+    g.arc(98, 74, 14, 0, Math.PI * 2);
+    g.fill();
+    document.getElementById("icon-sneeze").src = c.toDataURL("image/png");
+  });
 
   const TUTORIAL_STEPS = [
     {
@@ -1879,15 +1907,99 @@ body {
       }
       ctx.drawImage(sprite, -drawSize * 0.5, -drawSize + 24, drawSize, drawSize);
 
-      // 噴嚏喪屍臉部漸濃的害羞／憋氣紅暈
-      if (isSneeze && !reactLine) {
-        const blushGrad = ctx.createRadialGradient(0, -185, 8, 0, -185, 76);
-        blushGrad.addColorStop(0, "rgba(255, 75, 95, 0.52)");
-        blushGrad.addColorStop(1, "rgba(255, 75, 95, 0)");
-        ctx.fillStyle = blushGrad;
+      // 噴嚏喪屍專屬「重感冒配件」：頭頂水藍冰袋＋> < 憋噴嚏瞇眼＋發燒腮紅＋呼吸泡泡
+      if (isSneeze) {
+        // 1. 頭頂手繪卡通水藍冰袋
+        ctx.save();
+        ctx.translate(2, -262);
+        ctx.rotate(-0.08);
+        // 冰袋主體
+        ctx.fillStyle = "#60a5fa";
+        ctx.strokeStyle = "#182130";
+        ctx.lineWidth = 3.8;
         ctx.beginPath();
-        ctx.arc(0, -185, 76, 0, Math.PI * 2);
+        ctx.moveTo(-42, 10);
+        ctx.quadraticCurveTo(-48, -16, -12, -20);
+        ctx.lineTo(12, -20);
+        ctx.quadraticCurveTo(48, -16, 42, 10);
+        ctx.quadraticCurveTo(0, 22, -42, 10);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+        // 冰袋摺痕與高光
+        ctx.strokeStyle = "#bfdbfe";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-24, -6);
+        ctx.quadraticCurveTo(-8, -12, 8, -8);
+        ctx.stroke();
+        // 紅色束口環與上端褶皺
+        ctx.fillStyle = "#93c5fd";
+        ctx.strokeStyle = "#182130";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -22);
+        ctx.lineTo(-20, -35);
+        ctx.lineTo(0, -31);
+        ctx.lineTo(20, -35);
+        ctx.lineTo(14, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.roundRect(-15, -24, 30, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. 雙頰發燒紅暈＋漫畫腮紅斜線
+        ctx.fillStyle = "rgba(255, 78, 98, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(-29, -176, 17, 10, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(29, -178, 17, 10, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!reactLine) {
+          // 3. 蓋上薄荷綠眼皮並畫出「> <」緊閉憋噴嚏表情
+          ctx.fillStyle = "#bde8d4";
+          ctx.beginPath();
+          ctx.ellipse(-18, -193, 14, 12, 0, 0, Math.PI * 2);
+          ctx.ellipse(18, -195, 14, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#182130";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          // 左眼 >
+          ctx.beginPath();
+          ctx.moveTo(-27, -200);
+          ctx.lineTo(-12, -193);
+          ctx.lineTo(-27, -186);
+          ctx.stroke();
+          // 右眼 <
+          ctx.beginPath();
+          ctx.moveTo(27, -202);
+          ctx.lineTo(12, -195);
+          ctx.lineTo(27, -188);
+          ctx.stroke();
+
+          // 4. 隨呼吸越吹越大的可愛卡通泡泡
+          const bubR = 9 + (0.5 + 0.5 * Math.sin(elapsed * 14)) * 9;
+          ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
+          ctx.strokeStyle = "#182130";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(10 + bubR * 0.45, -176 + bubR * 0.35, bubR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 泡泡高光點
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(8 + bubR * 0.25, -178 + bubR * 0.1, Math.max(2, bubR * 0.24), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
     }
