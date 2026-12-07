@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>末日超商夜班</title>
   <style>
 * {
@@ -39,7 +39,7 @@ body {
 #game-canvas {
   display: block;
   touch-action: none;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: none;
 }
 
 .hidden {
@@ -54,7 +54,7 @@ body {
   transform: translateX(-50%);
   width: 100%;
   max-width: 520px;
-  padding: 12px 14px 6px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 6px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -246,7 +246,7 @@ body {
 
 .icon-btn {
   position: absolute;
-  top: 12px;
+  top: max(12px, env(safe-area-inset-top));
   right: 14px;
   z-index: 35;
   pointer-events: auto;
@@ -278,7 +278,7 @@ body {
 /* 底部快捷操作列（手機雙重直覺：可滑動也可直接點按鈕） */
 .action-bar {
   position: absolute;
-  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   width: 94%;
@@ -356,8 +356,8 @@ body {
 }
 
 .act-btn.tut-dim {
-  opacity: 0.42;
-  filter: grayscale(0.35);
+  opacity: 1;
+  filter: brightness(0.6) saturate(0.45);
 }
 
 @keyframes tutPulse {
@@ -1487,6 +1487,7 @@ body {
   const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v1";
   const STORAGE_ACH_KEY = "apocalypse_mart_ach_v2";
   const STORAGE_CAREER_KEY = "apocalypse_mart_career_v1";
+  const STORAGE_TUT_KEY = "apocalypse_mart_tut_done_v1";
 
   const ACHIEVEMENTS = [
     { id: "first_shift", icon: "🏪", name: "初次打卡", desc: "單局服務滿 10 位客人" },
@@ -1591,33 +1592,47 @@ body {
       line: "腦…不對，要茶葉蛋！",
       expected: "right",
       title: "新手教學 1 / 4（不扣星）",
-      msg: "拿購物籃的乖巧喪屍 → 往右滑或點「給宵夜」"
+      msg: "拿購物籃的乖巧喪屍：→ 往右滑或點「給宵夜」"
     },
     {
       type: "rude",
       line: "讓我插隊！快點！！",
       expected: "left",
       title: "新手教學 2 / 4（不扣星）",
-      msg: "戴三角錐的暴躁插隊客 → 往左滑或點「趕出去」"
+      msg: "戴三角錐的暴躁插隊客：← 往左滑或點「趕出去」"
     },
     {
       type: "human",
       line: "可以刷載具嗎…好累…",
       expected: "mid",
       title: "新手教學 3 / 4（不扣星）",
-      msg: "黑眼圈掛識別證是活人！→ 往上滑或點「熱美式」"
+      msg: "黑眼圈掛識別證是活人！↑ 往上滑或點「熱美式」"
     },
     {
       type: "sneeze",
       line: "哈…哈…要打大噴嚏啦！！",
       expected: "down",
       title: "新手教學 4 / 4（不扣星）",
-      msg: "臉漲紅快打噴嚏！→ 往下滑或點「躲櫃檯」蹲低躲開！"
+      msg: "臉漲紅快打噴嚏！↓ 往下滑或點「躲櫃檯」"
     }
   ];
 
-  let tutorialStep = -1; // 0, 1, 2 為教學中，-1 為正式遊玩
-  let hasDoneTutorial = false;
+  function loadTutorialDone() {
+    try {
+      return window.localStorage.getItem(STORAGE_TUT_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function saveTutorialDone() {
+    try {
+      window.localStorage.setItem(STORAGE_TUT_KEY, "1");
+    } catch (e) {}
+  }
+
+  let tutorialStep = -1; // 0~3 為教學中，-1 為正式遊玩
+  let hasDoneTutorial = loadTutorialDone();
 
   // 顧客台詞庫（輕鬆幽默、零血腥）
   const LINES = {
@@ -2211,6 +2226,8 @@ body {
       if (tutorialStep >= TUTORIAL_STEPS.length) {
         tutorialStep = -1;
         hasDoneTutorial = true;
+        saveTutorialDone();
+        startBtn.textContent = "打卡上班！";
         floatTexts.push({
           x: W * 0.5,
           y: 280,
@@ -3189,6 +3206,7 @@ body {
   window.addEventListener("keydown", function () { audio.unlock(); }, { passive: true });
 
   resize();
+  if (hasDoneTutorial) startBtn.textContent = "打卡上班！";
   audio.unlock();
   updateAchButtons();
   renderStarsHUD();
