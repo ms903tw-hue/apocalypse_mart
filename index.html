@@ -1484,7 +1484,7 @@ body {
   const H = 800;
   const MAX_STARS = 3;
   const STORAGE_KEY = "apocalypse_mart_best_v2";
-  const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v1";
+  const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v2";
   const STORAGE_ACH_KEY = "apocalypse_mart_ach_v2";
   const STORAGE_CAREER_KEY = "apocalypse_mart_career_v1";
   const STORAGE_TUT_KEY = "apocalypse_mart_tut_done_v1";
@@ -1515,6 +1515,20 @@ body {
 
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
+
+  // 舊版手機瀏覽器／WebView 的 Canvas roundRect 相容墊片
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const rad = Math.min(typeof r === "number" ? r : 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
 
   const hudEl = document.getElementById("hud");
   const actionBarEl = document.getElementById("action-bar");
@@ -2037,6 +2051,10 @@ body {
 
   function endGame() {
     state = "gameover";
+    pointerState = null;
+    dragOffsetX = 0;
+    dragOffsetY = 0;
+    tutBannerEl.classList.add("hidden");
     menuBgmTimer = 0;
     menuBgmStep = 0;
     menuBgmDelay = 0.9;
@@ -3003,24 +3021,9 @@ body {
   // ===== 觸控滑動 / 點擊輸入 =====
 
   canvas.addEventListener("pointerdown", function (e) {
-    if (state !== "playing") {
-      // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
-      if (menuBgmDelay > 0) {
-        menuBgmDelay = Math.max(0, menuBgmDelay - dt);
-        return;
-      }
-      const menuBpm = state === "gameover" ? 86 : 98;
-      const menuStepDur = 30 / menuBpm;
-      menuBgmTimer += dt;
-      if (menuBgmTimer >= menuStepDur) {
-        menuBgmTimer -= menuStepDur;
-        audio.playMenuBgmStep(menuBgmStep, state === "gameover");
-        menuBgmStep += 1;
-      }
-      return;
-    }
+    if (state !== "playing") return;
     e.preventDefault();
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     pointerState = {
       id: e.pointerId,
       startX: e.clientX,
@@ -3082,24 +3085,9 @@ body {
   bindActionBtn(btnDown, "down");
   bindActionBtn(btnRight, "right");
 
-  // 鍵盤支援（電腦試玩超順手）
+  // 鍵盤支援（電腦試玩超順手，忽略長按連發避免誤判下一位客人）
   window.addEventListener("keydown", function (e) {
-    if (state !== "playing") {
-      // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
-      if (menuBgmDelay > 0) {
-        menuBgmDelay = Math.max(0, menuBgmDelay - dt);
-        return;
-      }
-      const menuBpm = state === "gameover" ? 86 : 98;
-      const menuStepDur = 30 / menuBpm;
-      menuBgmTimer += dt;
-      if (menuBgmTimer >= menuStepDur) {
-        menuBgmTimer -= menuStepDur;
-        audio.playMenuBgmStep(menuBgmStep, state === "gameover");
-        menuBgmStep += 1;
-      }
-      return;
-    }
+    if (state !== "playing" || e.repeat) return;
     if (e.code === "ArrowLeft" || e.code === "KeyA") handleDecision("left");
     else if (e.code === "ArrowRight" || e.code === "KeyD") handleDecision("right");
     else if (e.code === "ArrowDown" || e.code === "KeyS") {
@@ -3179,6 +3167,14 @@ body {
 
   document.addEventListener("fullscreenchange", syncFsIcon);
   document.addEventListener("webkitfullscreenchange", syncFsIcon);
+  document.addEventListener("visibilitychange", function () {
+    if (!audio.ctx) return;
+    if (document.hidden) {
+      audio.ctx.suspend().catch(function () {});
+    } else if (!audio.muted) {
+      audio.ctx.resume().catch(function () {});
+    }
+  });
   window.addEventListener("resize", resize);
 
   // 主迴圈
