@@ -1483,7 +1483,7 @@ body {
   const W = 450;
   const H = 800;
   const MAX_STARS = 3;
-  const STORAGE_KEY = "apocalypse_mart_best_v1";
+  const STORAGE_KEY = "apocalypse_mart_best_v2";
   const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v1";
   const STORAGE_ACH_KEY = "apocalypse_mart_ach_v2";
   const STORAGE_CAREER_KEY = "apocalypse_mart_career_v1";
@@ -1497,19 +1497,19 @@ body {
     { id: "sneeze_10", icon: "🙈", name: "凌波微步", desc: "單局成功閃避 10 次大噴嚏" },
     { id: "speed_demon", icon: "⏱️", name: "閃電收銀員", desc: "單局達成 15 次極速處理" },
     { id: "dawn_55", icon: "🌅", name: "撐破天亮", desc: "單局服務滿 55 位客人" },
-    { id: "score_15000", icon: "💰", name: "萬元店長", desc: "單局分數突破 15,000 分" },
-    { id: "score_35000", icon: "👑", name: "末日超商之神", desc: "單局分數突破 35,000 分" },
+    { id: "score_1500", icon: "💰", name: "千分店長", desc: "單局分數突破 1,500 分" },
+    { id: "score_3500", icon: "👑", name: "末日超商之神", desc: "單局分數突破 3,500 分" },
     { id: "total_served_150", icon: "🧾", name: "深夜勞模", desc: "累計服務 150 位客人", goalKey: "totalServed", goalVal: 150 },
     { id: "total_shifts_5", icon: "🌙", name: "全勤夜班王", desc: "累計完成 5 場夜班", goalKey: "totalShifts", goalVal: 5 }
   ];
 
   const RANKS = [
     { min: 0, title: "菜鳥夜班工讀生" },
-    { min: 1500, title: "熬夜咖啡救世主" },
-    { min: 4000, title: "淡定夜班老手" },
-    { min: 9000, title: "超商掃把武林盟主" },
-    { min: 18000, title: "末日傳說金牌店長" },
-    { min: 35000, title: "末日超商之神" }
+    { min: 200, title: "熬夜咖啡救世主" },
+    { min: 600, title: "淡定夜班老手" },
+    { min: 1200, title: "超商掃把武林盟主" },
+    { min: 2200, title: "末日傳說金牌店長" },
+    { min: 3500, title: "末日超商之神" }
   ];
 
   const canvas = document.getElementById("game-canvas");
@@ -2064,7 +2064,7 @@ body {
     resultRankEl.textContent = RANKS[rankIdx].title;
 
     // 結算目標進度條（優先提示差一點破歷史紀錄，否則提示下一稱號）
-    if (!isNewScore && prevBestScore > 0 && prevBestScore - score <= 1200) {
+    if (!isNewScore && prevBestScore > 0 && prevBestScore - score <= 150) {
       const diff = prevBestScore - score;
       const pct = Math.max(8, Math.min(98, Math.round((score / prevBestScore) * 100)));
       nextGoalTextEl.textContent = "🔥 差一點！距離歷史最高分只差 " + diff + " 分！";
@@ -2289,9 +2289,10 @@ body {
         });
       }
 
-      // 越快處理分數越高＋FEVER 倍率加成
-      const speedBonus = Math.round((c.patience / c.maxPatience) * 60);
-      const baseGain = 100 + combo * 12 + speedBonus + (c.isUrgent ? 40 : 0);
+      // 越快處理分數越高＋FEVER 倍率加成（精簡 3~4 位數街機計分）
+      const speedBonus = Math.round((c.patience / c.maxPatience) * 5);
+      const comboBonus = Math.min(20, combo);
+      const baseGain = 10 + comboBonus + speedBonus + (c.isUrgent ? 5 : 0);
       const feverMult = getFeverMult();
       const gain = Math.round(baseGain * feverMult);
       score += gain;
@@ -2305,8 +2306,8 @@ body {
       if (sneezeDodgedCount >= 10) unlockAchievement("sneeze_10");
       if (fastServeCount >= 15) unlockAchievement("speed_demon");
       if (servedCount >= 55) unlockAchievement("dawn_55");
-      if (score >= 15000) unlockAchievement("score_15000");
-      if (score >= 35000) unlockAchievement("score_35000");
+      if (score >= 1500) unlockAchievement("score_1500");
+      if (score >= 3500) unlockAchievement("score_3500");
       if (careerStats.totalServed >= 150) unlockAchievement("total_served_150");
 
       // 檢查是否進入下一時段
