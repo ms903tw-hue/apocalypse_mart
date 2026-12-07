@@ -754,7 +754,18 @@ body {
     </div>
 
     <button id="fs-btn" class="icon-btn" style="right: 54px;" type="button" aria-label="切換全螢幕">
-      <span id="fs-icon">⛶</span>
+      <svg id="fs-icon-enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <polyline points="21 15 21 21 15 21"></polyline>
+        <polyline points="3 9 3 3 9 3"></polyline>
+      </svg>
+      <svg id="fs-icon-exit" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20"></polyline>
+        <polyline points="20 10 14 10 14 4"></polyline>
+        <polyline points="14 20 14 14 20 14"></polyline>
+        <polyline points="10 4 10 10 4 10"></polyline>
+      </svg>
     </button>
     <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">
       <span id="mute-icon">♪</span>
@@ -809,7 +820,7 @@ body {
         <div class="rules-list">
           <div class="rule-row">
             <img id="icon-hungry" class="rule-avatar" alt="乖巧喪屍">
-            <div><span class="pill pill-green">右滑 → 給宵夜</span><br>乖巧吃貨喪屍，拿購物籃想買茶葉蛋。</div>
+            <div><span class="pill pill-green">→ 右滑 給宵夜</span><br>乖巧吃貨喪屍，拿購物籃想買茶葉蛋。</div>
           </div>
           <div class="rule-row">
             <img id="icon-rude" class="rule-avatar" alt="暴躁喪屍">
@@ -3009,7 +3020,8 @@ body {
 
   // 全螢幕自動切換與手動開關
   const fsBtn = document.getElementById("fs-btn");
-  const fsIcon = document.getElementById("fs-icon");
+  const fsIconEnter = document.getElementById("fs-icon-enter");
+  const fsIconExit = document.getElementById("fs-icon-exit");
   let autoFsDone = false;
 
   function isFullscreen() {
@@ -3036,7 +3048,9 @@ body {
   }
 
   function syncFsIcon() {
-    if (fsIcon) fsIcon.textContent = isFullscreen() ? "🗗" : "⛶";
+    const fs = isFullscreen();
+    if (fsIconEnter) fsIconEnter.classList.toggle("hidden", fs);
+    if (fsIconExit) fsIconExit.classList.toggle("hidden", !fs);
     resize();
   }
 
