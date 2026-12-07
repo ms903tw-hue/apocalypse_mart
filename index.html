@@ -216,6 +216,7 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
+  padding-right: 42px;
 }
 
 .stars {
@@ -244,6 +245,10 @@ body {
 }
 
 .icon-btn {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 35;
   pointer-events: auto;
   width: 35px;
   height: 35px;
@@ -745,11 +750,12 @@ body {
 
       <div class="hud-right">
         <div id="stars" class="stars" aria-label="剩餘評價星"></div>
-        <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">
-          <span id="mute-icon">♪</span>
-        </button>
       </div>
     </div>
+
+    <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">
+      <span id="mute-icon">♪</span>
+    </button>
 
     <!-- 成就解鎖通知 -->
     <div id="ach-toast" class="ach-toast hidden">
@@ -817,7 +823,7 @@ body {
         </div>
 
         <button id="start-btn" class="primary-btn" type="button">打卡上班！（含4步教學）</button>
-        <button id="start-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 8）</button>
+        <button id="start-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 12）</button>
         <p class="hint-text">10連擊進入 FEVER ×1.5｜20連擊 SUPER ×2.0！</p>
       </div>
     </div>
@@ -861,7 +867,7 @@ body {
         <div id="new-ach-strip" class="new-ach-strip hidden"></div>
 
         <button id="restart-btn" class="primary-btn" type="button">再玩一次</button>
-        <button id="gameover-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 8）</button>
+        <button id="gameover-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 12）</button>
         <button id="replay-tut-btn" class="secondary-btn" type="button">重看 4 步新手教學</button>
       </div>
     </div>
@@ -871,7 +877,7 @@ body {
       <div class="card">
         <div class="open-sign">末日店長榮譽牆</div>
         <h2 class="result-title">店長勳章</h2>
-        <p id="ach-count-sub" class="subtitle">已收集 0 / 8 個勳章</p>
+        <p id="ach-count-sub" class="subtitle">已收集 0 / 12 個勳章</p>
         <div id="ach-grid" class="ach-grid"></div>
         <button id="ach-close-btn" class="primary-btn" type="button">返回</button>
       </div>
@@ -1046,6 +1052,66 @@ body {
         g.connect(this.master);
         osc.start(now);
         osc.stop(now + 0.2);
+      }
+    }
+
+    // 開始畫面／結算畫面專屬：慵懶深夜超商 Lo-Fi 電鋼琴 BGM
+    playMenuBgmStep(step, isGameOver) {
+      if (!this.ctx || this.muted || this.ctx.state !== "running") return;
+      const now = this.ctx.currentTime;
+      const s = step % 16;
+      const roots = isGameOver
+        ? [220.00, 174.61, 196.00, 164.81]
+        : [261.63, 220.00, 174.61, 196.00];
+      const melody = isGameOver
+        ? [523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0, 349.23, 0, 392.00, 0, 329.63, 0, 0, 0]
+        : [659.25, 0, 587.33, 523.25, 0, 440.00, 523.25, 0, 659.25, 0, 783.99, 659.25, 587.33, 0, 523.25, 0];
+
+      // 柔和溫暖七和弦墊底（每 4 拍）
+      if (s % 4 === 0) {
+        const root = roots[Math.floor(s / 4)];
+        const chord = [root, root * 1.25, root * 1.5, root * 1.875];
+        for (let i = 0; i < chord.length; i++) {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(chord[i], now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.024, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.78);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 0.82);
+        }
+        // 輕柔低音
+        const bOsc = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bOsc.type = "triangle";
+        bOsc.frequency.setValueAtTime(root * 0.5, now);
+        bGain.gain.setValueAtTime(0.001, now);
+        bGain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+        bGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+        bOsc.connect(bGain);
+        bGain.connect(this.master);
+        bOsc.start(now);
+        bOsc.stop(now + 0.58);
+      }
+
+      // 柔和音樂盒點綴旋律
+      const note = melody[s];
+      if (note > 0) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(note, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.04, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.36);
       }
     }
 
@@ -1309,26 +1375,31 @@ body {
   const MAX_STARS = 3;
   const STORAGE_KEY = "apocalypse_mart_best_v1";
   const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v1";
-  const STORAGE_ACH_KEY = "apocalypse_mart_ach_v1";
+  const STORAGE_ACH_KEY = "apocalypse_mart_ach_v2";
+  const STORAGE_CAREER_KEY = "apocalypse_mart_career_v1";
 
   const ACHIEVEMENTS = [
-    { id: "first_shift", icon: "🏪", name: "初次打卡", desc: "單局服務滿 5 位客人" },
-    { id: "combo_10", icon: "🔥", name: "宵夜狂熱", desc: "達成 10 連擊進入 FEVER" },
-    { id: "combo_20", icon: "⚡", name: "神手店員", desc: "達成 20 連擊進入 SUPER" },
-    { id: "sneeze_5", icon: "🙈", name: "凌波微步", desc: "單局成功閃避 5 次大噴嚏" },
-    { id: "human_5", icon: "☕", name: "活人守護者", desc: "單局服務 5 位熬夜人類" },
-    { id: "dawn_shift", icon: "🌅", name: "撐到天亮", desc: "撐到 05:00 天亮地獄時段" },
-    { id: "score_5000", icon: "💰", name: "五千營業額", desc: "單局分數突破 5,000 分" },
-    { id: "score_10000", icon: "👑", name: "末日超商之神", desc: "單局分數突破 10,000 分" }
+    { id: "first_shift", icon: "🏪", name: "初次打卡", desc: "單局服務滿 10 位客人" },
+    { id: "combo_15", icon: "🔥", name: "宵夜狂熱", desc: "單局達成 15 連擊" },
+    { id: "combo_35", icon: "⚡", name: "神手店員", desc: "單局達成 35 連擊" },
+    { id: "combo_60", icon: "🌟", name: "無雙連擊", desc: "單局達成 60 連擊" },
+    { id: "perfect_30", icon: "💎", name: "零失誤夜班", desc: "0 失誤連續服務 30 位客人" },
+    { id: "sneeze_10", icon: "🙈", name: "凌波微步", desc: "單局成功閃避 10 次大噴嚏" },
+    { id: "speed_demon", icon: "⏱️", name: "閃電收銀員", desc: "單局達成 15 次極速處理" },
+    { id: "dawn_55", icon: "🌅", name: "撐破天亮", desc: "單局服務滿 55 位客人" },
+    { id: "score_15000", icon: "💰", name: "萬元店長", desc: "單局分數突破 15,000 分" },
+    { id: "score_35000", icon: "👑", name: "末日超商之神", desc: "單局分數突破 35,000 分" },
+    { id: "total_served_150", icon: "🧾", name: "深夜勞模", desc: "累計服務 150 位客人", goalKey: "totalServed", goalVal: 150 },
+    { id: "total_shifts_5", icon: "🌙", name: "全勤夜班王", desc: "累計完成 5 場夜班", goalKey: "totalShifts", goalVal: 5 }
   ];
 
   const RANKS = [
     { min: 0, title: "菜鳥夜班工讀生" },
-    { min: 500, title: "熬夜咖啡救世主" },
-    { min: 1500, title: "淡定夜班老手" },
-    { min: 3000, title: "超商掃把武林盟主" },
-    { min: 5500, title: "末日傳說金牌店長" },
-    { min: 10000, title: "末日超商之神" }
+    { min: 1500, title: "熬夜咖啡救世主" },
+    { min: 4000, title: "淡定夜班老手" },
+    { min: 9000, title: "超商掃把武林盟主" },
+    { min: 18000, title: "末日傳說金牌店長" },
+    { min: 35000, title: "末日超商之神" }
   ];
 
   const canvas = document.getElementById("game-canvas");
@@ -1487,13 +1558,18 @@ body {
   let bestScore = loadBest();
   let bestCombo = loadBestCombo();
   let unlockedAch = loadAchievements();
+  let careerStats = loadCareerStats();
   let score = 0;
   let servedCount = 0;
   let sneezeDodgedCount = 0;
-  let humanServedCount = 0;
+  let fastServeCount = 0;
+  let hadMistake = false;
   let newlyUnlocked = [];
   let achToastQueue = [];
   let achToastTimer = 0;
+  let menuBgmTimer = 0;
+  let menuBgmStep = 0;
+  let menuBgmDelay = 0;
   let combo = 0;
   let maxCombo = 0;
   let stars = MAX_STARS;
@@ -1563,6 +1639,26 @@ body {
     } catch (e) {}
   }
 
+  function loadCareerStats() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_CAREER_KEY);
+      if (!raw) return { totalServed: 0, totalShifts: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        totalServed: Number(parsed && parsed.totalServed) || 0,
+        totalShifts: Number(parsed && parsed.totalShifts) || 0
+      };
+    } catch (e) {
+      return { totalServed: 0, totalShifts: 0 };
+    }
+  }
+
+  function saveCareerStats() {
+    try {
+      window.localStorage.setItem(STORAGE_CAREER_KEY, JSON.stringify(careerStats));
+    } catch (e) {}
+  }
+
   function getUnlockedCount() {
     let n = 0;
     for (let i = 0; i < ACHIEVEMENTS.length; i++) {
@@ -1586,10 +1682,15 @@ body {
       const ok = !!unlockedAch[a.id];
       const item = document.createElement("div");
       item.className = "ach-item" + (ok ? " unlocked" : "");
+      let descHtml = a.desc;
+      if (!ok && a.goalKey) {
+        const cur = Math.min(a.goalVal, careerStats[a.goalKey] || 0);
+        descHtml += "（" + cur + " / " + a.goalVal + "）";
+      }
       item.innerHTML =
         '<span class="ach-icon">' + (ok ? a.icon : "🔒") + '</span>' +
         '<div><div class="ach-info-name">' + a.name + '</div>' +
-        '<div class="ach-info-desc">' + a.desc + '</div></div>';
+        '<div class="ach-info-desc">' + descHtml + '</div></div>';
       achGridEl.appendChild(item);
     }
   }
@@ -1764,7 +1865,8 @@ body {
     score = 0;
     servedCount = 0;
     sneezeDodgedCount = 0;
-    humanServedCount = 0;
+    fastServeCount = 0;
+    hadMistake = false;
     newlyUnlocked = [];
     achToastQueue = [];
     achToastTimer = 0;
@@ -1810,7 +1912,17 @@ body {
 
   function endGame() {
     state = "gameover";
+    menuBgmTimer = 0;
+    menuBgmStep = 0;
+    menuBgmDelay = 0.9;
     audio.playGameOver();
+
+    // 累計場次（跨局成就）
+    if (servedCount > 0) {
+      careerStats.totalShifts += 1;
+      saveCareerStats();
+      if (careerStats.totalShifts >= 5) unlockAchievement("total_shifts_5");
+    }
 
     const prevBestScore = bestScore;
     const isNewScore = score > bestScore && score > 0;
@@ -2028,10 +2140,12 @@ body {
       }
 
       servedCount += 1;
+      careerStats.totalServed += 1;
+      saveCareerStats();
       combo += 1;
       if (combo > maxCombo) maxCombo = combo;
       if (c.type === "sneeze") sneezeDodgedCount += 1;
-      if (c.type === "human") humanServedCount += 1;
+      if (c.patience / c.maxPatience >= 0.75) fastServeCount += 1;
 
       // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出
       if (combo === 10 || combo === 20 || combo === 30 || combo === 50) {
@@ -2072,15 +2186,18 @@ body {
       const gain = Math.round(baseGain * feverMult);
       score += gain;
 
-      // 成就解鎖檢查
-      if (servedCount >= 5) unlockAchievement("first_shift");
-      if (combo >= 10) unlockAchievement("combo_10");
-      if (combo >= 20) unlockAchievement("combo_20");
-      if (sneezeDodgedCount >= 5) unlockAchievement("sneeze_5");
-      if (humanServedCount >= 5) unlockAchievement("human_5");
-      if (servedCount >= 36) unlockAchievement("dawn_shift");
-      if (score >= 5000) unlockAchievement("score_5000");
-      if (score >= 10000) unlockAchievement("score_10000");
+      // 成就解鎖檢查（入門 / 單局技巧 / 跨局累積）
+      if (servedCount >= 10) unlockAchievement("first_shift");
+      if (combo >= 15) unlockAchievement("combo_15");
+      if (combo >= 35) unlockAchievement("combo_35");
+      if (combo >= 60) unlockAchievement("combo_60");
+      if (servedCount >= 30 && !hadMistake) unlockAchievement("perfect_30");
+      if (sneezeDodgedCount >= 10) unlockAchievement("sneeze_10");
+      if (fastServeCount >= 15) unlockAchievement("speed_demon");
+      if (servedCount >= 55) unlockAchievement("dawn_55");
+      if (score >= 15000) unlockAchievement("score_15000");
+      if (score >= 35000) unlockAchievement("score_35000");
+      if (careerStats.totalServed >= 150) unlockAchievement("total_served_150");
 
       // 檢查是否進入下一時段
       for (let i = SHIFTS.length - 1; i >= 0; i--) {
@@ -2171,6 +2288,7 @@ body {
       spawnCustomer();
     } else {
       // 判斷失誤
+      hadMistake = true;
       stars -= 1;
       combo = 0;
       shakeTime = 0.28;
@@ -2300,7 +2418,22 @@ body {
       feverFlash = Math.max(0, feverFlash - dt * 2.4);
     }
 
-    if (state !== "playing") return;
+    if (state !== "playing") {
+      // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
+      if (menuBgmDelay > 0) {
+        menuBgmDelay = Math.max(0, menuBgmDelay - dt);
+        return;
+      }
+      const menuBpm = state === "gameover" ? 76 : 88;
+      const menuStepDur = 30 / menuBpm;
+      menuBgmTimer += dt;
+      if (menuBgmTimer >= menuStepDur) {
+        menuBgmTimer -= menuStepDur;
+        audio.playMenuBgmStep(menuBgmStep, state === "gameover");
+        menuBgmStep += 1;
+      }
+      return;
+    }
 
     // 背景音樂八分音符步進（隨服務人數平滑加速）
     const curBpm = Math.min(162, 110 + servedCount * 1.15);
@@ -2323,6 +2456,7 @@ body {
 
       if (currentCustomer.patience <= 0) {
         const wasSneeze = currentCustomer.type === "sneeze";
+        hadMistake = true;
         stars -= 1;
         combo = 0;
         shakeTime = 0.28;
@@ -2741,7 +2875,22 @@ body {
   // ===== 觸控滑動 / 點擊輸入 =====
 
   canvas.addEventListener("pointerdown", function (e) {
-    if (state !== "playing") return;
+    if (state !== "playing") {
+      // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
+      if (menuBgmDelay > 0) {
+        menuBgmDelay = Math.max(0, menuBgmDelay - dt);
+        return;
+      }
+      const menuBpm = state === "gameover" ? 76 : 88;
+      const menuStepDur = 30 / menuBpm;
+      menuBgmTimer += dt;
+      if (menuBgmTimer >= menuStepDur) {
+        menuBgmTimer -= menuStepDur;
+        audio.playMenuBgmStep(menuBgmStep, state === "gameover");
+        menuBgmStep += 1;
+      }
+      return;
+    }
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
     pointerState = {
@@ -2807,7 +2956,22 @@ body {
 
   // 鍵盤支援（電腦試玩超順手）
   window.addEventListener("keydown", function (e) {
-    if (state !== "playing") return;
+    if (state !== "playing") {
+      // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
+      if (menuBgmDelay > 0) {
+        menuBgmDelay = Math.max(0, menuBgmDelay - dt);
+        return;
+      }
+      const menuBpm = state === "gameover" ? 76 : 88;
+      const menuStepDur = 30 / menuBpm;
+      menuBgmTimer += dt;
+      if (menuBgmTimer >= menuStepDur) {
+        menuBgmTimer -= menuStepDur;
+        audio.playMenuBgmStep(menuBgmStep, state === "gameover");
+        menuBgmStep += 1;
+      }
+      return;
+    }
     if (e.code === "ArrowLeft" || e.code === "KeyA") handleDecision("left");
     else if (e.code === "ArrowRight" || e.code === "KeyD") handleDecision("right");
     else if (e.code === "ArrowDown" || e.code === "KeyS") {
@@ -2852,7 +3016,15 @@ body {
     window.requestAnimationFrame(loop);
   }
 
+  // 任意首次點擊或按鍵即解鎖瀏覽器音訊，讓開始畫面與結束畫面都能順利播放背景音樂
+  function unlockOnFirstGesture() {
+    audio.unlock();
+  }
+  window.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true });
+  window.addEventListener("keydown", unlockOnFirstGesture, { passive: true });
+
   resize();
+  audio.unlock();
   updateAchButtons();
   renderStarsHUD();
   spawnCustomer();
