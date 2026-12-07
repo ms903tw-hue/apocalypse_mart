@@ -216,7 +216,7 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding-right: 42px;
+  padding-right: 82px;
 }
 
 .stars {
@@ -753,6 +753,9 @@ body {
       </div>
     </div>
 
+    <button id="fs-btn" class="icon-btn" style="right: 54px;" type="button" aria-label="切換全螢幕">
+      <span id="fs-icon">⛶</span>
+    </button>
     <button id="mute-btn" class="icon-btn" type="button" aria-label="切換音效">
       <span id="mute-icon">♪</span>
     </button>
@@ -3004,6 +3007,50 @@ body {
     muteIcon.textContent = muted ? "×" : "♪";
   });
 
+  // 全螢幕自動切換與手動開關
+  const fsBtn = document.getElementById("fs-btn");
+  const fsIcon = document.getElementById("fs-icon");
+  let autoFsDone = false;
+
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  }
+
+  function enterFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!req) return;
+    try {
+      const p = req.call(el);
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) {}
+  }
+
+  function exitFullscreen() {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (!ex) return;
+    try {
+      const p = ex.call(document);
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) {}
+  }
+
+  function syncFsIcon() {
+    if (fsIcon) fsIcon.textContent = isFullscreen() ? "🗗" : "⛶";
+    resize();
+  }
+
+  if (fsBtn) {
+    fsBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      autoFsDone = true;
+      if (isFullscreen()) exitFullscreen();
+      else enterFullscreen();
+    });
+  }
+
+  document.addEventListener("fullscreenchange", syncFsIcon);
+  document.addEventListener("webkitfullscreenchange", syncFsIcon);
   window.addEventListener("resize", resize);
 
   // 主迴圈
@@ -3016,12 +3063,19 @@ body {
     window.requestAnimationFrame(loop);
   }
 
-  // 任意首次點擊或按鍵即解鎖瀏覽器音訊，讓開始畫面與結束畫面都能順利播放背景音樂
-  function unlockOnFirstGesture() {
+  // 任意首次點擊畫面即解鎖音訊並自動進入全螢幕
+  function unlockOnFirstGesture(e) {
     audio.unlock();
+    if (!autoFsDone && (!e || !fsBtn || !fsBtn.contains(e.target))) {
+      if (!isFullscreen()) enterFullscreen();
+      if (isFullscreen() || (e && e.type === "click")) {
+        autoFsDone = true;
+      }
+    }
   }
   window.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true });
-  window.addEventListener("keydown", unlockOnFirstGesture, { passive: true });
+  window.addEventListener("click", unlockOnFirstGesture, { passive: true });
+  window.addEventListener("keydown", function () { audio.unlock(); }, { passive: true });
 
   resize();
   audio.unlock();
