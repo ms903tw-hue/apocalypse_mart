@@ -748,6 +748,208 @@ body {
   .act-btn .act-sub { font-size: 9.5px; }
   .card { padding: 16px 14px 14px; }
   .rule-row { font-size: 11.5px; }
+  .hero-title { font-size: 30px; }
+  .dock-btn { font-size: 12.5px; padding: 9px 8px; }
+}
+
+/* ===== 開始畫面：活起來的超商櫃檯＋無縫進場 ===== */
+.start-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 26, 0.78) 0%,
+    rgba(10, 14, 26, 0.34) 22%,
+    rgba(10, 14, 26, 0) 38%,
+    rgba(10, 14, 26, 0) 64%,
+    rgba(10, 14, 26, 0.72) 86%,
+    rgba(10, 14, 26, 0.9) 100%
+  );
+  transition: opacity 0.34s ease;
+}
+
+.start-stage.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-header {
+  width: 100%;
+  max-width: 390px;
+  text-align: center;
+  padding-top: 10px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.start-stage.leaving .start-header {
+  transform: translateY(-34px);
+  opacity: 0;
+}
+
+.neon-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(11, 24, 38, 0.88);
+  color: #5eead4;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  border: 2px solid #2dd4bf;
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.45), 0 3px 0 #111827;
+  margin-bottom: 8px;
+  animation: neonFlicker 5.5s infinite;
+}
+
+.neon-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+@keyframes neonFlicker {
+  0%, 92%, 95%, 100% { opacity: 1; }
+  93% { opacity: 0.62; }
+  94% { opacity: 0.95; }
+}
+
+.hero-title {
+  font-size: 36px;
+  font-weight: 900;
+  color: #fffaf0;
+  letter-spacing: 0.08em;
+  line-height: 1.12;
+  margin-bottom: 5px;
+  -webkit-text-stroke: 2px #182130;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #182130, 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+
+.hero-subtitle {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.start-best-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.94);
+  color: #92400e;
+  border: 2px solid #1b2233;
+  box-shadow: 0 3px 0 #1b2233;
+  font-size: 11.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-dock {
+  width: 100%;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.start-stage.leaving .start-dock {
+  transform: translateY(38px);
+  opacity: 0;
+}
+
+.start-cta {
+  font-size: 19px;
+  padding: 14px 18px;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ff7b57 0%, #f95335 100%);
+  box-shadow: 0 6px 0 #1b2233, 0 12px 26px rgba(249, 83, 53, 0.38);
+  animation: ctaFloat 2.4s ease-in-out infinite;
+}
+
+.start-cta:active {
+  animation: none;
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #1b2233;
+}
+
+@keyframes ctaFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.start-sub-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  width: 100%;
+}
+
+.dock-btn {
+  padding: 10px 10px;
+  border-radius: 13px;
+  border: 2.5px solid #1b2233;
+  background: rgba(255, 250, 240, 0.95);
+  color: #1e293b;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1b2233;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.dock-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1b2233;
+}
+
+.dock-btn-ach {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.start-tip {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(241, 245, 249, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.03em;
+}
+
+/* 無縫進場：HUD 與底部操作列滑入動畫 */
+.hud.enter-anim {
+  animation: hudSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.action-bar.enter-anim {
+  animation: barSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes hudSlideIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes barSlideIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
   </style>
 </head>
@@ -835,12 +1037,31 @@ body {
       </button>
     </div>
 
-    <!-- 開始畫面 -->
-    <div id="start-overlay" class="overlay">
+    <!-- 開始畫面（活起來的超商櫃檯＋無縫進場） -->
+    <div id="start-overlay" class="start-stage">
+      <div class="start-header">
+        <div class="neon-sign"><span class="neon-dot"></span>24H 末日照常營業</div>
+        <h1 class="hero-title">末日超商夜班</h1>
+        <p class="hero-subtitle">世界末日也得把這班上完！</p>
+        <div id="start-best-pill" class="start-best-pill hidden">🏆 最高營業額 0</div>
+      </div>
+
+      <div class="start-dock">
+        <button id="start-btn" class="primary-btn start-cta" type="button">打卡上班！</button>
+        <div class="start-sub-row">
+          <button id="start-manual-btn" class="dock-btn" type="button">📖 員工手冊</button>
+          <button id="start-ach-btn" class="dock-btn dock-btn-ach" type="button">🏆 勳章 0/12</button>
+        </div>
+        <p id="start-tip" class="start-tip">首次上班附 4 步互動教學・四向滑動即可應對</p>
+      </div>
+    </div>
+
+    <!-- 員工手冊（遊戲說明彈窗） -->
+    <div id="manual-overlay" class="overlay hidden">
       <div class="card">
-        <div class="open-sign">24H 末日照常營業</div>
-        <h1 class="game-title">末日超商夜班</h1>
-        <p class="subtitle">世界末日也得把這班上完！</p>
+        <div class="open-sign">新進工讀生必讀</div>
+        <h2 class="result-title">夜班員工手冊</h2>
+        <p class="subtitle">看準客人特徵，四向滑動或點擊按鈕應對！</p>
 
         <div class="rules-list">
           <div class="rule-row">
@@ -861,8 +1082,7 @@ body {
           </div>
         </div>
 
-        <button id="start-btn" class="primary-btn" type="button">打卡上班！（含4步教學）</button>
-        <button id="start-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 12）</button>
+        <button id="manual-close-btn" class="primary-btn" type="button">我知道了！</button>
         <p class="hint-text">10連擊進入 FEVER ×1.5｜20連擊 SUPER ×2.0！</p>
       </div>
     </div>
@@ -1590,6 +1810,11 @@ body {
 
   const startOverlay = document.getElementById("start-overlay");
   const startBtn = document.getElementById("start-btn");
+  const startManualBtn = document.getElementById("start-manual-btn");
+  const startBestPillEl = document.getElementById("start-best-pill");
+  const startTipEl = document.getElementById("start-tip");
+  const manualOverlay = document.getElementById("manual-overlay");
+  const manualCloseBtn = document.getElementById("manual-close-btn");
   const gameoverOverlay = document.getElementById("gameover-overlay");
   const restartBtn = document.getElementById("restart-btn");
   const resultRankEl = document.getElementById("result-rank");
@@ -1832,9 +2057,52 @@ body {
   }
 
   function updateAchButtons() {
-    const label = "🏆 店長勳章（" + getUnlockedCount() + " / " + ACHIEVEMENTS.length + "）";
-    startAchBtn.textContent = label;
-    gameoverAchBtn.textContent = label;
+    const cnt = getUnlockedCount();
+    const total = ACHIEVEMENTS.length;
+    startAchBtn.textContent = "🏆 勳章 " + cnt + "/" + total;
+    gameoverAchBtn.textContent = "🏆 店長勳章（" + cnt + " / " + total + "）";
+  }
+
+  function updateStartMeta() {
+    if (startBestPillEl) {
+      if (bestScore > 0) {
+        startBestPillEl.textContent = "🏆 最高營業額 " + bestScore;
+        startBestPillEl.classList.remove("hidden");
+      } else {
+        startBestPillEl.classList.add("hidden");
+      }
+    }
+    if (startTipEl) {
+      startTipEl.textContent = hasDoneTutorial
+        ? "四向滑動或點擊按鈕・10連擊進入 FEVER！"
+        : "首次上班附 4 步互動教學・四向滑動即可應對";
+    }
+  }
+
+  // 開始畫面待機輪播客人（讓超商櫃檯活起來）
+  const IDLE_SHOWCASE = [
+    { type: "hungry", line: "24H 還有茶葉蛋嗎…" },
+    { type: "rude", line: "店員快打卡上班啊！" },
+    { type: "human", line: "救命…我要特大熱美式" },
+    { type: "sneeze", line: "鼻子好癢…阿啾前兆…" }
+  ];
+  let idleShowcaseIdx = 0;
+  let idleShowcaseTimer = 0;
+  const IDLE_SHOWCASE_DUR = 3.2;
+  let startHideTimer = null;
+
+  function spawnIdleShowcaseCustomer(idx) {
+    const spec = IDLE_SHOWCASE[idx % IDLE_SHOWCASE.length];
+    currentCustomer = {
+      type: spec.type,
+      line: spec.line,
+      patience: 10,
+      maxPatience: 10,
+      isUrgent: false,
+      hitsLeft: 1,
+      enterAnim: 1.0,
+      bobPhase: 0
+    };
   }
 
   function renderAchModal() {
@@ -2064,13 +2332,55 @@ body {
 
   function startGame(forceTutorial) {
     audio.unlock();
+    const fromStart = state === "start";
+    const prevIdleCustomer = fromStart ? currentCustomer : null;
     const runTut = forceTutorial === true ? true : !hasDoneTutorial;
     resetGame(runTut);
+
+    // 無縫進場：讓開始畫面待機客人順暢側滑退場，接棒第一位正式客人
+    if (prevIdleCustomer) {
+      exitingCustomers.push({
+        customer: prevIdleCustomer,
+        x: W * 0.5,
+        y: COUNTER_Y + 8,
+        vx: 440,
+        vy: -90,
+        rot: 0,
+        vRot: 1.6,
+        life: 0.42,
+        reactLine: "終於開店啦！",
+        happy: true
+      });
+    }
+
     state = "playing";
-    startOverlay.classList.add("hidden");
+    manualOverlay.classList.add("hidden");
+    achOverlay.classList.add("hidden");
     gameoverOverlay.classList.add("hidden");
-    hudEl.classList.remove("hidden");
-    actionBarEl.classList.remove("hidden");
+
+    if (startHideTimer) {
+      clearTimeout(startHideTimer);
+      startHideTimer = null;
+    }
+
+    if (fromStart && !startOverlay.classList.contains("hidden")) {
+      startOverlay.classList.add("leaving");
+      startHideTimer = setTimeout(function () {
+        startOverlay.classList.add("hidden");
+        startOverlay.classList.remove("leaving");
+        startHideTimer = null;
+      }, 360);
+    } else {
+      startOverlay.classList.add("hidden");
+      startOverlay.classList.remove("leaving");
+    }
+
+    hudEl.classList.remove("hidden", "enter-anim");
+    actionBarEl.classList.remove("hidden", "enter-anim");
+    void hudEl.offsetWidth;
+    hudEl.classList.add("enter-anim");
+    actionBarEl.classList.add("enter-anim");
+
     audio.playDoorChime();
   }
 
@@ -2590,6 +2900,33 @@ body {
     }
 
     if (state !== "playing") {
+      // 開始畫面：讓櫃檯前的展示客人晃動並輪流探頭打招呼
+      if (state === "start" && currentCustomer) {
+        if (currentCustomer.enterAnim > 0) {
+          currentCustomer.enterAnim = Math.max(0, currentCustomer.enterAnim - dt * 5.2);
+        }
+        currentCustomer.bobPhase += dt * (currentCustomer.type === "rude" ? 10 : 4.2);
+        idleShowcaseTimer += dt;
+        if (idleShowcaseTimer >= IDLE_SHOWCASE_DUR) {
+          idleShowcaseTimer = 0;
+          const dir = idleShowcaseIdx % 2 === 0 ? 1 : -1;
+          exitingCustomers.push({
+            customer: currentCustomer,
+            x: W * 0.5,
+            y: COUNTER_Y + 8,
+            vx: dir * 360,
+            vy: -70,
+            rot: 0,
+            vRot: dir * 1.1,
+            life: 0.45,
+            reactLine: null,
+            happy: currentCustomer.type !== "rude"
+          });
+          idleShowcaseIdx = (idleShowcaseIdx + 1) % IDLE_SHOWCASE.length;
+          spawnIdleShowcaseCustomer(idleShowcaseIdx);
+        }
+      }
+
       // 開始畫面與結算畫面播放慵懶深夜超商 Lo-Fi 背景音樂
       if (menuBgmDelay > 0) {
         menuBgmDelay = Math.max(0, menuBgmDelay - dt);
@@ -3137,6 +3474,19 @@ body {
   achCloseBtn.addEventListener("click", function () {
     achOverlay.classList.add("hidden");
   });
+  achOverlay.addEventListener("click", function (e) {
+    if (e.target === achOverlay) achOverlay.classList.add("hidden");
+  });
+
+  startManualBtn.addEventListener("click", function () {
+    manualOverlay.classList.remove("hidden");
+  });
+  manualCloseBtn.addEventListener("click", function () {
+    manualOverlay.classList.add("hidden");
+  });
+  manualOverlay.addEventListener("click", function (e) {
+    if (e.target === manualOverlay) manualOverlay.classList.add("hidden");
+  });
 
   muteBtn.addEventListener("click", function () {
     audio.unlock();
@@ -3227,11 +3577,11 @@ body {
   window.addEventListener("keydown", function () { audio.unlock(); }, { passive: true });
 
   resize();
-  if (hasDoneTutorial) startBtn.textContent = "打卡上班！";
   audio.unlock();
   updateAchButtons();
+  updateStartMeta();
   renderStarsHUD();
-  spawnCustomer();
+  spawnIdleShowcaseCustomer(0);
   window.requestAnimationFrame(loop);
 })();
   </script>
