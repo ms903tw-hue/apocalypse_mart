@@ -238,6 +238,31 @@ body {
   border: 2px solid #3c4d6b;
   border-radius: 12px;
   padding: 4px 9px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stars.danger {
+  border-color: #ef4444;
+  background: rgba(127, 29, 29, 0.88);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
+  animation: dangerPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes dangerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.fail-reason-pill {
+  display: inline-block;
+  margin: 2px 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1.5px solid #f87171;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .star-icon {
@@ -1434,6 +1459,7 @@ body {
       <div class="card">
         <div class="open-sign">夜班結束</div>
         <h2 class="result-title">提早打烊啦！</h2>
+        <div id="gameover-reason" class="fail-reason-pill hidden">最後失誤：等太久跑掉啦！</div>
         <p id="result-rank" class="result-rank">菜鳥夜班工讀生</p>
 
         <div class="stats-grid">
@@ -2273,6 +2299,7 @@ body {
   const manualOverlay = document.getElementById("manual-overlay");
   const manualCloseBtn = document.getElementById("manual-close-btn");
   const gameoverOverlay = document.getElementById("gameover-overlay");
+  const gameoverReasonEl = document.getElementById("gameover-reason");
   const restartBtn = document.getElementById("restart-btn");
   const resultRankEl = document.getElementById("result-rank");
   const finalScoreEl = document.getElementById("final-score");
@@ -2470,6 +2497,10 @@ body {
   let duckAnim = 0; // 往下躲進櫃檯的防護光暈動畫 (0~1)
   let mistAnim = 0; // 過敏原噴嚏白霧風暴動畫 (0~1)
   let feverFlash = 0; // 連擊升階全螢幕微閃 (0~1)
+  let hurtFlash = 0; // 扣星紅框警示閃爍 (0~1)
+  let inputGuardTimer = 0; // 換人／失誤後防誤觸保護窗（秒）
+  let dyingTimer = 0; // 最後一顆星歸零後停頓顯示死因再彈結算（秒）
+  let lastFailReason = "";
 
   let currentCustomer = null;
   let exitingCustomers = [];
@@ -2718,6 +2749,7 @@ body {
 
   function renderStarsHUD() {
     starsEl.innerHTML = "";
+    starsEl.classList.toggle("danger", stars === 1);
     for (let i = 0; i < MAX_STARS; i++) {
       const s = document.createElement("span");
       s.className = "star-icon" + (i < stars ? "" : " off");
@@ -2935,6 +2967,7 @@ body {
       bobPhase: Math.random() * Math.PI * 2
     };
     activeVariantGuide = (variant && !seenVariants[variant]) ? variant : null;
+    pointerState = null;
     dragOffsetX = 0;
     dragOffsetY = 0;
     updateTutorialUI();
@@ -2963,6 +2996,10 @@ body {
     duckAnim = 0;
     mistAnim = 0;
     feverFlash = 0;
+    hurtFlash = 0;
+    inputGuardTimer = 0;
+    dyingTimer = 0;
+    lastFailReason = "";
     tutorialStep = withTutorial ? 0 : -1;
     activeVariantGuide = null;
 
@@ -3004,6 +3041,7 @@ body {
     }
 
     state = "playing";
+    updateTutorialUI();
     manualOverlay.classList.add("hidden");
     achOverlay.classList.add("hidden");
     gameoverOverlay.classList.add("hidden");
@@ -3034,6 +3072,17 @@ body {
     audio.playDoorChime();
   }
 
+  function triggerGameOver(reason) {
+    lastFailReason = reason || "評價星歸零";
+    state = "dying";
+    dyingTimer = 0.55;
+    hurtFlash = 1.0;
+    pointerState = null;
+    dragOffsetX = 0;
+    dragOffsetY = 0;
+    currentCustomer = null;
+  }
+
   function endGame() {
     state = "gameover";
     pointerState = null;
@@ -3044,6 +3093,14 @@ body {
     menuBgmStep = 0;
     menuBgmDelay = 0.9;
     audio.playGameOver();
+    if (gameoverReasonEl) {
+      if (lastFailReason) {
+        gameoverReasonEl.textContent = "💥 最後失誤：" + lastFailReason;
+        gameoverReasonEl.classList.remove("hidden");
+      } else {
+        gameoverReasonEl.classList.add("hidden");
+      }
+    }
 
     // 累計場次（跨局成就）
     if (servedCount > 0) {
@@ -3178,7 +3235,7 @@ body {
 
   // action: "right" (給宵夜) | "left" (趕走) | "mid" (給熱美式) | "down" (躲櫃檯)
   function handleDecision(action) {
-    if (state !== "playing" || !currentCustomer) return;
+    if (state !== "playing" || !currentCustomer || inputGuardTimer > 0) return;
 
     const c = currentCustomer;
 
@@ -3392,6 +3449,7 @@ body {
 
       // 超黏人暴躁喪屍：第一下還沒飛走，需再掃一下！
       if (c.hitsLeft && c.hitsLeft > 1) {
+        c.wasMultiHit = true;
         c.hitsLeft -= 1;
         c.patience = Math.min(c.maxPatience, c.patience + 0.75);
         c.line = "我不走！再掃一下試試！";
@@ -3604,6 +3662,10 @@ body {
 
       updateHUD();
       popCombo();
+      // 多段客人（連掃×2／隱藏客）結束後加極短防連打溢流保護，避免手速太快誤傷下一位
+      if (c.variant || c.wasMultiHit) {
+        inputGuardTimer = 0.14;
+      }
       spawnCustomer();
     } else {
       // 隱藏客人首次遭遇引導期間：答錯不扣星，溫柔提示看發光按鈕
@@ -3626,6 +3688,7 @@ body {
       hadMistake = true;
       stars -= 1;
       combo = 0;
+      hurtFlash = 1.0;
       shakeTime = 0.28;
       shakeMag = 9;
       audio.playWrong();
@@ -3671,9 +3734,9 @@ body {
       });
 
       if (stars <= 0) {
-        currentCustomer = null;
-        endGame();
+        triggerGameOver(errMsg);
       } else {
+        inputGuardTimer = 0.28;
         spawnCustomer();
       }
     }
@@ -3757,6 +3820,20 @@ body {
     if (feverFlash > 0) {
       feverFlash = Math.max(0, feverFlash - dt * 2.4);
     }
+    if (hurtFlash > 0) {
+      hurtFlash = Math.max(0, hurtFlash - dt * 2.8);
+    }
+    if (inputGuardTimer > 0) {
+      inputGuardTimer = Math.max(0, inputGuardTimer - dt);
+    }
+
+    if (state === "dying") {
+      dyingTimer -= dt;
+      if (dyingTimer <= 0) {
+        endGame();
+      }
+      return;
+    }
 
     if (state !== "playing") {
       // 開始畫面：讓櫃檯前的展示客人晃動並輪流探頭打招呼
@@ -3818,15 +3895,17 @@ body {
         currentCustomer.enterAnim = Math.max(0, currentCustomer.enterAnim - dt * 6.5);
       }
       currentCustomer.bobPhase += dt * (currentCustomer.type === "rude" ? 13 : 4.5);
-      if (tutorialStep >= 0 || (activeVariantGuide && currentCustomer.variant === activeVariantGuide)) return;
+      if (tutorialStep >= 0 || (activeVariantGuide && currentCustomer.variant === activeVariantGuide) || inputGuardTimer > 0) return;
       currentCustomer.patience -= dt;
 
       if (currentCustomer.patience <= 0) {
         const wasSneeze = currentCustomer.type === "sneeze" || (currentCustomer.variant === "allergy" && currentCustomer.allergySneeze);
         const wasDisguiseBite = currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed;
+        const timeoutMsg = wasDisguiseBite ? "被偽裝喪屍咬了一口！" : wasSneeze ? "哈啾！被噴滿臉啦！" : "等太久跑掉啦！";
         hadMistake = true;
         stars -= 1;
         combo = 0;
+        hurtFlash = 1.0;
         shakeTime = 0.28;
         shakeMag = 9;
         if (wasSneeze) {
@@ -3841,16 +3920,16 @@ body {
         floatTexts.push({
           x: W * 0.5,
           y: 315,
-          text: wasDisguiseBite ? "被偽裝喪屍咬了一口！" : wasSneeze ? "哈啾！被噴滿臉啦！" : "等太久跑掉啦！",
+          text: timeoutMsg,
           color: "#ff8080",
           life: 0.95,
           maxLife: 0.95
         });
 
         if (stars <= 0) {
-          currentCustomer = null;
-          endGame();
+          triggerGameOver(timeoutMsg);
         } else {
+          inputGuardTimer = 0.28;
           spawnCustomer();
         }
       }
@@ -4400,6 +4479,17 @@ body {
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
+    }
+
+    // 扣星全螢幕微紅邊緣警示閃爍
+    if (hurtFlash > 0) {
+      ctx.save();
+      const hg = ctx.createRadialGradient(W * 0.5, H * 0.5, 110, W * 0.5, H * 0.5, 440);
+      hg.addColorStop(0, "rgba(239, 68, 68, 0)");
+      hg.addColorStop(1, "rgba(220, 38, 38, " + (hurtFlash * 0.55).toFixed(3) + ")");
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
 
