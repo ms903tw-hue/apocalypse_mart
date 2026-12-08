@@ -2836,16 +2836,12 @@ body {
       return;
     }
 
-    // 3. 正式局隱藏客人即時按鈕亮光引導（不彈橫幅、只亮目標鍵）
+    // 3. 正式局隱藏客人即時按鈕亮光引導（僅偽裝型子彈時間反殺時亮左鍵；重低音僅靠頭頂三步進度條）
     tutBannerEl.classList.add("hidden");
     if (state === "playing" && currentCustomer) {
       const c = currentCustomer;
       if (c.variant === "disguise" && c.disguiseRevealed) {
         btnLeft.classList.add("tut-highlight");
-      } else if (c.variant === "bass") {
-        if (c.bassStage === 0) btnLeft.classList.add("tut-highlight");
-        else if (c.bassStage === 1) btnRight.classList.add("tut-highlight");
-        else btnMid.classList.add("tut-highlight");
       }
     }
   }
