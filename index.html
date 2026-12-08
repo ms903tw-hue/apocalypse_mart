@@ -2124,7 +2124,7 @@ body {
     sneeze: [
       "哈…哈…要打了！！",
       "鼻子好癢…哈啊…！！",
-      "快蹲下…哈…啾…！！",
+      "憋不住啦…哈…啾…！！",
       "胡椒粉太嗆…哈啊！！"
     ]
   };
@@ -3398,19 +3398,21 @@ body {
     ctx.textBaseline = "middle";
     ctx.fillText(bubbleText, 0, 1);
 
-    // 超黏人 ×2 / 噴嚏快蹲下 / 急性子徽章
-    if (!reactLine && isSneeze) {
+    // 超黏人 ×2 / 噴嚏狀態警示 / 急性子徽章（僅遊戲中顯示，不於首頁待機顯示）
+    if (state === "playing" && !reactLine && isSneeze) {
+      const isTut = tutorialStep >= 0;
+      const badgeW = isTut ? 74 : 62;
       ctx.fillStyle = "#6366f1";
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(bw * 0.5 - 38, -bh * 0.5 - 16, 74, 24, 10);
+      ctx.roundRect(bw * 0.5 - badgeW * 0.5 - 1, -bh * 0.5 - 16, badgeW, 24, 10);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
-      ctx.fillText("↓ 快蹲下!", bw * 0.5 - 1, -bh * 0.5 - 4);
-    } else if (!reactLine && c.hitsLeft && c.hitsLeft > 1) {
+      ctx.fillText(isTut ? "↓ 快蹲下!" : "快噴嚏!", bw * 0.5 - 1, -bh * 0.5 - 4);
+    } else if (state === "playing" && !reactLine && c.hitsLeft && c.hitsLeft > 1) {
       ctx.fillStyle = "#ef4444";
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
@@ -3421,7 +3423,7 @@ body {
       ctx.fillStyle = "#ffffff";
       ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
       ctx.fillText("連掃×2", bw * 0.5 - 1, -bh * 0.5 - 4);
-    } else if (!reactLine && c.isUrgent) {
+    } else if (state === "playing" && !reactLine && c.isUrgent) {
       ctx.fillStyle = "#f59e0b";
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
