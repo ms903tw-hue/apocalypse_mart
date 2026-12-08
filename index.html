@@ -1244,6 +1244,19 @@ body {
           </div>
         </div>
 
+        <div class="rules-list" style="background:#fef3c7; border-color:#f59e0b; margin-top:-6px;">
+          <div style="font-size:12px; font-weight:900; color:#92400e; margin-bottom:2px;">✨ 深夜隱藏客人（中後期登場・高倍率）</div>
+          <div class="rule-row" style="font-size:11.5px;">
+            <div><strong>🤧 過敏原喪屍</strong>（15人後）：紅鼻頭飄花粉，先 <span class="pill pill-purple">↓ 躲噴嚏</span> 再處理原本方向（×2.2＋2連擊）</div>
+          </div>
+          <div class="rule-row" style="font-size:11.5px;">
+            <div><strong>🎧 重低音喪屍</strong>（25人後）：戴霓虹耳機，連掃 <span class="pill pill-red">← × 3</span> 打飛左右耳罩再趕走（+40小費＋×2.5）</div>
+          </div>
+          <div class="rule-row" style="font-size:11.5px;">
+            <div><strong>😈 偽裝型喪屍</strong>（35人後）：眼角閃紅光＋紫紅火花，直接左滑識破不扣星；<span class="pill pill-green">→</span> 誘敵再 <span class="pill pill-red">← 反殺</span> 賺 ×3＋2連擊！</div>
+          </div>
+        </div>
+
         <button id="manual-close-btn" class="primary-btn" type="button">我知道了！</button>
         <p class="hint-text">10連擊進入 FEVER ×1.5｜20連擊 SUPER ×2.0！</p>
       </div>
@@ -1869,6 +1882,87 @@ body {
       }
     }
 
+    // 偽裝型露餡：慢動作子彈時間低沉張力音效
+    playBulletTime() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(68, now + 0.34);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.4);
+
+      const ping = this.ctx.createOscillator();
+      const pg = this.ctx.createGain();
+      ping.type = "sine";
+      ping.frequency.setValueAtTime(1046.5, now);
+      ping.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+      pg.gain.setValueAtTime(0.14, now);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      ping.connect(pg);
+      pg.connect(this.master);
+      ping.start(now);
+      ping.stop(now + 0.26);
+    }
+
+    // 識破偽裝反殺暴擊音效
+    playCounterCrit() {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 783.99, 1046.5, 1318.51];
+      for (let i = 0; i < notes.length; i++) {
+        const t = now + i * 0.04;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(notes[i], t);
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      }
+    }
+
+    // 重低音喪屍三連拍遞增打擊音效（stage: 1 | 2 | 3）
+    playBassHit(stage) {
+      if (!this.ctx || this.muted) return;
+      const now = this.ctx.currentTime;
+      const baseFreq = stage === 1 ? 180 : stage === 2 ? 240 : 330;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = stage >= 3 ? "sawtooth" : "triangle";
+      osc.frequency.setValueAtTime(baseFreq * 1.6, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.14);
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.18);
+
+      if (stage >= 3) {
+        const hi = this.ctx.createOscillator();
+        const hg = this.ctx.createGain();
+        hi.type = "sine";
+        hi.frequency.setValueAtTime(987.77, now + 0.03);
+        hi.frequency.exponentialRampToValueAtTime(1318.51, now + 0.22);
+        hg.gain.setValueAtTime(0.18, now + 0.03);
+        hg.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        hi.connect(hg);
+        hg.connect(this.master);
+        hi.start(now + 0.03);
+        hi.stop(now + 0.27);
+      }
+    }
+
     playGameOver() {
       if (!this.ctx || this.muted) return;
       const now = this.ctx.currentTime;
@@ -2165,6 +2259,7 @@ body {
   let shakeTime = 0;
   let shakeMag = 0;
   let duckAnim = 0; // 往下躲進櫃檯的防護光暈動畫 (0~1)
+  let mistAnim = 0; // 過敏原噴嚏白霧風暴動畫 (0~1)
   let feverFlash = 0; // 連擊升階全螢幕微閃 (0~1)
 
   let currentCustomer = null;
@@ -2504,39 +2599,71 @@ body {
       return;
     }
 
-    // 正式營業：第 4 位客人起加入「大噴嚏突發客」
-    const roll = Math.random();
+    // 正式營業：依夜班時段解鎖特殊隱藏客人＋基礎四種客人
     let type = "hungry";
-    if (servedCount >= 3 && roll < 0.19) type = "sneeze";
-    else if (roll < 0.48) type = "hungry";
-    else if (roll < 0.76) type = "rude";
-    else type = "human";
-
-    // 平滑漸進式縮短耐心：每多服務 1 位就更緊湊，從 4.1s 遞減至極限 1.18s
+    let variant = null;
     let maxPatience = Math.max(1.18, 4.1 * Math.pow(0.968, servedCount));
     let hitsLeft = 1;
     let isUrgent = false;
+    let line = null;
+    let disguiseRevealed = false;
+    let bassStage = 0;
+    let allergySneeze = false;
 
-    if (type === "sneeze") {
-      maxPatience *= 1.05;
+    const specialRoll = Math.random();
+    if (servedCount >= 35 && specialRoll < 0.06) {
+      // 偽裝型喪屍（6%）：偽裝成乖巧喪屍，先右誘敵→子彈時間左反殺（直接左滑也不扣星）
+      variant = "disguise";
+      type = "hungry";
+      line = pickRandom(LINES.hungry);
+    } else if (servedCount >= 25 && specialRoll < 0.11) {
+      // 重低音喪屍（5%）：戴霓虹耳機，連掃 3 下打飛左右耳罩再趕走
+      variant = "bass";
+      type = "rude";
+      hitsLeft = 3;
+      maxPatience *= 1.38;
+      line = pickRandom(["動次動次…聽不見！", "重低音開最大！", "別吵我聽團啦！"]);
+    } else if (servedCount >= 15 && specialRoll < 0.17) {
+      // 過敏原喪屍（6%）：進場先打噴嚏，先 ↓ 躲開再 ← 或 →
+      variant = "allergy";
+      type = Math.random() < 0.5 ? "hungry" : "rude";
+      allergySneeze = true;
+      maxPatience *= 1.12;
+      line = pickRandom(["鼻子超癢…哈啊！", "花粉太多…要打了！", "阿…阿…啾！！"]);
       audio.playInhale();
-    } else if (type === "rude" && servedCount >= 14 && Math.random() < 0.34) {
-      // 02:00（第 14 位）起解鎖「超黏人暴躁喪屍（需連掃 2 下）」
-      hitsLeft = 2;
-      maxPatience *= 1.18;
-    } else if (servedCount >= 24 && Math.random() < 0.28) {
-      // 03:30（第 24 位）起偶爾出現急性子客人（耐心短 16%）
-      isUrgent = true;
-      maxPatience = Math.max(1.05, maxPatience * 0.84);
+    } else {
+      const roll = Math.random();
+      if (servedCount >= 3 && roll < 0.19) type = "sneeze";
+      else if (roll < 0.48) type = "hungry";
+      else if (roll < 0.76) type = "rude";
+      else type = "human";
+
+      if (type === "sneeze") {
+        maxPatience *= 1.05;
+        audio.playInhale();
+      } else if (type === "rude" && servedCount >= 14 && Math.random() < 0.34) {
+        // 02:00（第 14 位）起解鎖「超黏人暴躁喪屍（需連掃 2 下）」
+        hitsLeft = 2;
+        maxPatience *= 1.18;
+      } else if (servedCount >= 24 && Math.random() < 0.28) {
+        // 03:30（第 24 位）起偶爾出現急性子客人（耐心短 16%）
+        isUrgent = true;
+        maxPatience = Math.max(1.05, maxPatience * 0.84);
+      }
+      line = pickRandom(LINES[type]);
     }
 
     currentCustomer = {
       type: type,
-      line: pickRandom(LINES[type]),
+      variant: variant,
+      line: line,
       patience: maxPatience,
       maxPatience: maxPatience,
       hitsLeft: hitsLeft,
       isUrgent: isUrgent,
+      disguiseRevealed: disguiseRevealed,
+      bassStage: bassStage,
+      allergySneeze: allergySneeze,
       enterAnim: 1.0, // 1 -> 0 彈入動畫
       bobPhase: Math.random() * Math.PI * 2
     };
@@ -2566,6 +2693,7 @@ body {
     shakeTime = 0;
     shakeMag = 0;
     duckAnim = 0;
+    mistAnim = 0;
     feverFlash = 0;
     tutorialStep = withTutorial ? 0 : -1;
 
@@ -2784,11 +2912,101 @@ body {
     if (state !== "playing" || !currentCustomer) return;
 
     const c = currentCustomer;
-    const expected =
+
+    // 計算本次正確操作與隱藏客人特殊判定
+    let expected =
       c.type === "hungry" ? "right" :
       c.type === "rude" ? "left" :
       c.type === "sneeze" ? "down" : "mid";
-    const isCorrect = action === expected;
+    if (c.variant === "allergy" && c.allergySneeze) {
+      expected = "down";
+    }
+
+    let isCorrect = action === expected;
+    let scoreMult = 1.0;
+    let comboAdd = 1;
+    let specialTag = null;
+    let customReact = null;
+    let customSfx = null;
+
+    // 隱藏客人 1：偽裝型喪屍（直接左滑識破不扣星；先右後左 3 倍反殺！）
+    if (tutorialStep < 0 && c.variant === "disguise") {
+      if (!c.disguiseRevealed) {
+        if (action === "right") {
+          // 第 1 步（右滑）：原形畢露，進入 0.85 秒暗紅子彈時間！
+          c.disguiseRevealed = true;
+          c.type = "rude";
+          c.line = "！反撲！";
+          c.patience = 0.85;
+          c.maxPatience = 0.85;
+          c.enterAnim = 0.35;
+          audio.playBulletTime();
+          shakeTime = 0.16;
+          shakeMag = 6;
+          spawnProp("right");
+          spawnBurst(W * 0.5, 360, "#ef4444", 16);
+          dragOffsetX = 0;
+          dragOffsetY = 0;
+          return;
+        } else if (action === "left") {
+          // 直接左滑識破：不扣星、給一般 1 倍分
+          isCorrect = true;
+          scoreMult = 1.0;
+          comboAdd = 1;
+          specialTag = "識破偽裝！";
+          customReact = "竟然被看穿了！";
+        } else {
+          isCorrect = false;
+        }
+      } else {
+        // 子彈時間內第 2 步：補左滑反殺！
+        if (action === "left") {
+          isCorrect = true;
+          scoreMult = 3.0;
+          comboAdd = 2;
+          specialTag = "⚡ 識破偽裝 ×3！";
+          customReact = "居然被反殺了—！";
+          customSfx = "counterCrit";
+        } else {
+          isCorrect = false;
+        }
+      }
+    }
+
+    // 隱藏客人 3：過敏原喪屍（第 1 步先 ↓ 躲噴嚏，再處理原本方向）
+    if (tutorialStep < 0 && c.variant === "allergy") {
+      if (c.allergySneeze && action === "down") {
+        c.allergySneeze = false;
+        c.line = pickRandom(LINES[c.type]);
+        c.patience = Math.max(1.45, c.maxPatience * 0.88);
+        c.maxPatience = c.patience;
+        c.enterAnim = 0.25;
+        duckAnim = 1.0;
+        mistAnim = 1.0;
+        sneezeDodgedCount += 1;
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        audio.playSneeze(true);
+        spawnProp("down");
+        spawnBurst(W * 0.5, 340, "#e0f2fe", 14);
+        floatTexts.push({
+          x: W * 0.5,
+          y: 295,
+          text: "閃過噴嚏！再處理他！",
+          color: "#a5b4fc",
+          life: 0.85,
+          maxLife: 0.85
+        });
+        updateHUD();
+        popCombo();
+        dragOffsetX = 0;
+        dragOffsetY = 0;
+        return;
+      } else if (!c.allergySneeze && isCorrect) {
+        scoreMult = 2.2;
+        specialTag = "✨ 閃避反擊 ×2.2！";
+      }
+    }
 
     // 新手教學期間：答錯不扣星，溫柔引導；答對進下一步
     if (tutorialStep >= 0) {
@@ -2851,6 +3069,52 @@ body {
     if (isCorrect) {
       spawnProp(action);
 
+      // 隱藏客人 2：重低音喪屍（方案 B：爽快三連掃，前兩下各打飛一邊耳罩＋+20 小費分）
+      if (c.variant === "bass" && c.hitsLeft > 1) {
+        c.hitsLeft -= 1;
+        c.bassStage = 3 - c.hitsLeft; // 1: 左耳罩飛出(黃波) | 2: 右耳罩飛出(紅警報)
+        c.patience = Math.min(c.maxPatience, c.patience + 0.65);
+        score += 20;
+        c.enterAnim = 0.4;
+        c.line = c.bassStage === 1 ? "咦？左耳沒聲音了！" : "喂！我的重低音耳機！！";
+        audio.playBassHit(c.bassStage);
+        shakeTime = 0.12;
+        shakeMag = 5;
+        flyingProps.push({
+          kind: "earcup",
+          color: c.bassStage === 1 ? "#22d3ee" : "#facc15",
+          x: W * 0.5 + (c.bassStage === 1 ? -68 : 68),
+          y: COUNTER_Y - 190,
+          vx: c.bassStage === 1 ? -280 : 280,
+          vy: -340,
+          rot: 0,
+          vRot: c.bassStage === 1 ? -15 : 15,
+          life: 0.65,
+          maxLife: 0.65
+        });
+        spawnBurst(W * 0.5 + (c.bassStage === 1 ? -65 : 65), COUNTER_Y - 190, c.bassStage === 1 ? "#facc15" : "#ef4444", 12);
+        floatTexts.push({
+          x: W * 0.5,
+          y: 295,
+          text: (c.bassStage === 1 ? "左耳罩飛了！" : "右耳罩飛了！") + " +20",
+          color: c.bassStage === 1 ? "#fde047" : "#fb7185",
+          life: 0.72,
+          maxLife: 0.72
+        });
+        updateHUD();
+        dragOffsetX = 0;
+        dragOffsetY = 0;
+        return;
+      }
+
+      // 重低音喪屍第 3 下收尾
+      if (c.variant === "bass") {
+        scoreMult = 2.5;
+        specialTag = "🎧 拍醒趕走 ×2.5！";
+        customReact = "我的歌還沒聽完—！";
+        customSfx = "bassFinish";
+      }
+
       // 超黏人暴躁喪屍：第一下還沒飛走，需再掃一下！
       if (c.hitsLeft && c.hitsLeft > 1) {
         c.hitsLeft -= 1;
@@ -2877,15 +3141,21 @@ body {
       careerStats.totalServed += 1;
       if (c.type === "rude") careerStats.totalSwept = (careerStats.totalSwept || 0) + 1;
       saveCareerStats();
-      combo += 1;
+      const prevCombo = combo;
+      combo += comboAdd;
       if (combo > maxCombo) maxCombo = combo;
       if (c.type === "sneeze") sneezeDodgedCount += 1;
       if (c.type === "human") coffeeServedCount += 1;
       if (c.patience / c.maxPatience >= 0.75) fastServeCount += 1;
 
-      // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出
-      if (combo === 10 || combo === 20 || combo === 30 || combo === 50) {
-        const isSuper = combo >= 20;
+      // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出（相容 +2 連擊跨過門檻）
+      const milestones = [10, 20, 30, 50];
+      let hitMilestone = 0;
+      for (let m = 0; m < milestones.length; m++) {
+        if (prevCombo < milestones[m] && combo >= milestones[m]) hitMilestone = milestones[m];
+      }
+      if (hitMilestone) {
+        const isSuper = hitMilestone >= 20;
         feverFlash = 1.0;
         audio.playFeverUp(isSuper ? 2 : 1);
         spawnShockwave(W * 0.5, 360, isSuper ? "#f472b6" : "#fde047", 250);
@@ -2893,7 +3163,7 @@ body {
         floatTexts.push({
           x: W * 0.5,
           y: 215,
-          text: combo === 10 ? "🔥 FEVER ×1.5！" : combo === 20 ? "⚡ SUPER FEVER ×2.0！" : combo === 30 ? "✨ 30 連擊神手！" : "👑 50 連擊傳說！",
+          text: hitMilestone === 10 ? "🔥 FEVER ×1.5！" : hitMilestone === 20 ? "⚡ SUPER FEVER ×2.0！" : hitMilestone === 30 ? "✨ 30 連擊神手！" : "👑 50 連擊傳說！",
           color: isSuper ? "#f9a8d4" : "#fde047",
           scale: 1.28,
           life: 1.35,
@@ -2902,7 +3172,7 @@ body {
       }
 
       // 滿 15 連擊「店長表揚」回復 1 顆評價星（上限 3 顆）
-      if (combo > 0 && combo % 15 === 0 && stars < MAX_STARS) {
+      if (Math.floor(combo / 15) > Math.floor(prevCombo / 15) && stars < MAX_STARS) {
         stars += 1;
         renderStarsHUD();
         floatTexts.push({
@@ -2915,12 +3185,12 @@ body {
         });
       }
 
-      // 越快處理分數越高＋FEVER 倍率加成（精簡 3~4 位數街機計分）
+      // 越快處理分數越高＋FEVER 倍率＋隱藏客人特殊倍率加成
       const speedBonus = Math.round((c.patience / c.maxPatience) * 5);
       const comboBonus = Math.min(20, combo);
       const baseGain = 10 + comboBonus + speedBonus + (c.isUrgent ? 5 : 0);
       const feverMult = getFeverMult();
-      const gain = Math.round(baseGain * feverMult);
+      const gain = Math.round(baseGain * feverMult * scoreMult);
       score += gain;
 
       // 成就解鎖檢查（入門 / 進階 / 高手 / 傳說）
@@ -2965,18 +3235,34 @@ body {
       let reactLine = "超讚！";
       let burstColor = "#6ee7b7";
 
-      if (action === "right") {
+      if (customSfx === "counterCrit") {
+        audio.playCounterCrit();
+        exitVx = -720;
+        exitVy = -300;
+        exitRot = -12;
+        reactLine = customReact || "居然被反殺了—！";
+        burstColor = "#fde047";
+        shakeTime = 0.16;
+        shakeMag = 6.5;
+      } else if (customSfx === "bassFinish") {
+        audio.playBassHit(3);
+        exitVx = -680;
+        exitVy = -280;
+        exitRot = -11;
+        reactLine = customReact || "我的歌還沒聽完—！";
+        burstColor = "#22d3ee";
+      } else if (action === "right") {
         audio.playServeSnack(combo);
         exitVx = 560;
         exitRot = 2.2;
-        reactLine = "真香…謝謝！";
+        reactLine = customReact || "真香…謝謝！";
         burstColor = "#6ee7b7";
       } else if (action === "left") {
         audio.playSweepOut();
         exitVx = -640;
         exitVy = -260;
         exitRot = -9.5;
-        reactLine = "我會給一星負評—！";
+        reactLine = customReact || "我會給一星負評—！";
         burstColor = "#ff7a6b";
       } else if (action === "down") {
         audio.playSneeze(true);
@@ -2984,14 +3270,14 @@ body {
         exitVx = 160;
         exitVy = -280;
         exitRot = 1.2;
-        reactLine = "哈啾！借張衛生紙…";
+        reactLine = customReact || "哈啾！借張衛生紙…";
         burstColor = "#a5b4fc";
       } else {
         audio.playServeCoffee(combo);
         exitVx = 0;
         exitVy = -380;
         exitRot = 0.5;
-        reactLine = "喝完活過來了！";
+        reactLine = customReact || "喝完活過來了！";
         burstColor = "#ffe07d";
       }
 
@@ -3014,6 +3300,17 @@ body {
       spawnShockwave(W * 0.5, 410, ringColor, combo >= 20 ? 195 : combo >= 10 ? 165 : 125);
       if (combo >= 20) {
         spawnBurst(W * 0.5, 385, "#fde047", 10, true);
+      }
+      if (specialTag) {
+        floatTexts.push({
+          x: W * 0.5,
+          y: 270,
+          text: specialTag,
+          color: "#fde047",
+          scale: 1.22,
+          life: 1.05,
+          maxLife: 1.05
+        });
       }
       floatTexts.push({
         x: W * 0.5,
@@ -3040,7 +3337,9 @@ body {
       updateHUD();
 
       let errMsg = "搞錯啦！";
-      if (c.type === "sneeze") {
+      if (c.variant === "disguise" && c.disguiseRevealed) {
+        errMsg = "被偽裝喪屍咬了一口！";
+      } else if (c.type === "sneeze" || (c.variant === "allergy" && c.allergySneeze)) {
         errMsg = "哈啾！被噴滿臉啦！";
         audio.playSneeze(false);
         spawnProp("down");
@@ -3156,6 +3455,9 @@ body {
     if (duckAnim > 0) {
       duckAnim = Math.max(0, duckAnim - dt * 3.0);
     }
+    if (mistAnim > 0) {
+      mistAnim = Math.max(0, mistAnim - dt * 2.1);
+    }
     if (feverFlash > 0) {
       feverFlash = Math.max(0, feverFlash - dt * 2.4);
     }
@@ -3224,7 +3526,8 @@ body {
       currentCustomer.patience -= dt;
 
       if (currentCustomer.patience <= 0) {
-        const wasSneeze = currentCustomer.type === "sneeze";
+        const wasSneeze = currentCustomer.type === "sneeze" || (currentCustomer.variant === "allergy" && currentCustomer.allergySneeze);
+        const wasDisguiseBite = currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed;
         hadMistake = true;
         stars -= 1;
         combo = 0;
@@ -3242,7 +3545,7 @@ body {
         floatTexts.push({
           x: W * 0.5,
           y: 315,
-          text: wasSneeze ? "哈啾！被噴滿臉啦！" : "等太久跑掉啦！",
+          text: wasDisguiseBite ? "被偽裝喪屍咬了一口！" : wasSneeze ? "哈啾！被噴滿臉啦！" : "等太久跑掉啦！",
           color: "#ff8080",
           life: 0.95,
           maxLife: 0.95
@@ -3324,21 +3627,26 @@ body {
     ctx.rotate(rot);
 
     const isRude = c.type === "rude";
-    const isSneeze = c.type === "sneeze";
+    const isSneeze = c.type === "sneeze" || (c.variant === "allergy" && c.allergySneeze);
+    const isDisguiseHidden = c.variant === "disguise" && !c.disguiseRevealed;
+    const isDisguiseLunge = c.variant === "disguise" && c.disguiseRevealed;
+    const isBass = c.variant === "bass";
+    const isAllergyPhase1 = c.variant === "allergy" && c.allergySneeze;
 
-    // 暴躁喪屍背後漫畫紅暈 / 噴嚏喪屍臉部漲紅＋吸氣漫畫線
-    if (isRude && !reactLine) {
+    // 暴躁喪屍背後漫畫紅暈 / 噴嚏＆過敏原蓄力吸氣漫畫線
+    if ((isRude || isDisguiseLunge) && !reactLine) {
       const warn = ctx.createRadialGradient(0, -145, 25, 0, -145, 145);
-      warn.addColorStop(0, "rgba(255, 72, 72, 0.38)");
+      warn.addColorStop(0, isDisguiseLunge ? "rgba(220, 38, 38, 0.58)" : "rgba(255, 72, 72, 0.38)");
       warn.addColorStop(1, "rgba(255, 72, 72, 0)");
       ctx.fillStyle = warn;
       ctx.beginPath();
       ctx.arc(0, -145, 145, 0, Math.PI * 2);
       ctx.fill();
-    } else if (isSneeze && !reactLine) {
+    }
+    if (isSneeze && !reactLine) {
       // 蓄力吸氣漫畫集中線
       const pulse = 0.5 + 0.5 * Math.sin(elapsed * 16);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.strokeStyle = isAllergyPhase1 ? "rgba(190, 242, 100, 0.72)" : "rgba(255, 255, 255, 0.65)";
       ctx.lineWidth = 3;
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + elapsed * 0.5;
@@ -3349,6 +3657,26 @@ body {
         ctx.lineTo(Math.cos(a) * r2, -165 + Math.sin(a) * r2);
         ctx.stroke();
       }
+    }
+
+    // 重低音喪屍：頭頂隨 BGM 節拍放大縮小的音波圓環（青 → 黃 → 紅警報）
+    if (isBass && !reactLine) {
+      const beatSpeed = Math.min(162, 110 + servedCount * 1.15) / 60 * Math.PI * 2;
+      const beatPulse = 0.5 + 0.5 * Math.sin(elapsed * beatSpeed);
+      const waveColor = c.bassStage === 0 ? "#22d3ee" : c.bassStage === 1 ? "#facc15" : "#ef4444";
+      ctx.save();
+      ctx.strokeStyle = waveColor;
+      ctx.shadowColor = waveColor;
+      ctx.shadowBlur = 12;
+      for (let rIdx = 0; rIdx < 2; rIdx++) {
+        const r = 64 + rIdx * 24 + beatPulse * (c.bassStage >= 2 ? 22 : 14);
+        ctx.globalAlpha = (0.72 - rIdx * 0.25) * (0.65 + beatPulse * 0.35);
+        ctx.lineWidth = c.bassStage >= 2 ? 4 : 3;
+        ctx.beginPath();
+        ctx.arc(0, -198, r, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     const spriteKey = c.type;
@@ -3363,8 +3691,134 @@ body {
         const lean = -0.07 - charge * 0.08;
         ctx.rotate(lean);
         ctx.scale(swell, 1 + charge * 0.1 + Math.cos(elapsed * 18) * 0.03);
+      } else if (isDisguiseLunge && !reactLine) {
+        // 偽裝型反撲：微前傾放大張力
+        const lunge = 1.07 + Math.sin(elapsed * 22) * 0.025;
+        ctx.scale(lunge, lunge);
       }
       ctx.drawImage(sprite, -drawSize * 0.5, -drawSize + 24, drawSize, drawSize);
+
+      // ===== 隱藏客人 Canvas 動態配件疊加 =====
+      if (!reactLine) {
+        if (isDisguiseHidden) {
+          // 1) 眼角閃爍紅光（shadowBlur 發光效果）
+          const eyePulse = 0.45 + 0.55 * Math.sin(elapsed * 9.5);
+          ctx.save();
+          ctx.shadowColor = "#ff1e42";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "rgba(255, 42, 75, " + (0.55 + eyePulse * 0.45).toFixed(3) + ")";
+          ctx.translate(22, -206);
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.5 + eyePulse * 2, 0, Math.PI * 2);
+          ctx.fill();
+          // 十字星芒
+          ctx.strokeStyle = "#ffe4e6";
+          ctx.lineWidth = 2;
+          const arm = 7 + eyePulse * 6;
+          ctx.beginPath();
+          ctx.moveTo(-arm, 0); ctx.lineTo(arm, 0);
+          ctx.moveTo(0, -arm * 0.7); ctx.lineTo(0, arm * 0.7);
+          ctx.stroke();
+          ctx.restore();
+
+          // 2) 購物籃上方微弱紫紅色電流火花（每 0.8 秒閃一下）
+          const sparkCycle = elapsed % 0.8;
+          if (sparkCycle < 0.22) {
+            const sa = 1 - sparkCycle / 0.22;
+            ctx.save();
+            ctx.globalAlpha = sa;
+            ctx.strokeStyle = "#e879f9";
+            ctx.shadowColor = "#f43f5e";
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-30, -48);
+            ctx.lineTo(-14, -64);
+            ctx.lineTo(-2, -52);
+            ctx.lineTo(14, -70);
+            ctx.lineTo(28, -54);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else if (isBass) {
+          // 重低音喪屍：頭頂兩側霓虹青色全罩式耳機（隨 bassStage 掉左/右耳罩）
+          const hpColor = c.bassStage === 0 ? "#22d3ee" : c.bassStage === 1 ? "#facc15" : "#ef4444";
+          ctx.save();
+          ctx.strokeStyle = "#182130";
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.arc(0, -196, 68, Math.PI * 1.06, Math.PI * 1.94);
+          ctx.stroke();
+          ctx.strokeStyle = hpColor;
+          ctx.shadowColor = hpColor;
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(0, -196, 68, Math.PI * 1.06, Math.PI * 1.94);
+          ctx.stroke();
+
+          // 左耳罩（第 1 下打飛）
+          if (c.bassStage < 1) {
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = hpColor;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-80, -210, 22, 44, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = hpColor;
+            ctx.beginPath();
+            ctx.roundRect(-75, -200, 8, 24, 4);
+            ctx.fill();
+          }
+          // 右耳罩（第 2 下打飛）
+          if (c.bassStage < 2) {
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = hpColor;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(58, -210, 22, 44, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = hpColor;
+            ctx.beginPath();
+            ctx.roundRect(67, -200, 8, 24, 4);
+            ctx.fill();
+          }
+          ctx.restore();
+        } else if (isAllergyPhase1) {
+          // 過敏原喪屍：閃爍紅鼻頭＋飄浮黃綠色花粉／灰塵粒子
+          const nosePulse = 0.55 + 0.45 * Math.sin(elapsed * 14);
+          ctx.save();
+          ctx.shadowColor = "#ef4444";
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = "rgba(239, 68, 68, " + (0.72 + nosePulse * 0.28).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(0, -184, 10 + nosePulse * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.beginPath();
+          ctx.arc(-3, -187, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 黃綠色花粉／灰塵粒子
+          ctx.save();
+          for (let p = 0; p < 10; p++) {
+            const ang = elapsed * (1.8 + (p % 3) * 0.5) + p * 0.63;
+            const rad = 72 + (p % 4) * 18 + Math.sin(elapsed * 4 + p) * 10;
+            const px = Math.cos(ang) * rad;
+            const py = -180 + Math.sin(ang * 1.3) * (rad * 0.65);
+            ctx.fillStyle = p % 2 === 0 ? "#bef264" : "#fde047";
+            ctx.beginPath();
+            ctx.arc(px, py, 3.2 + (p % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
       ctx.restore();
     }
 
@@ -3377,7 +3831,13 @@ body {
     const bw = Math.max(156, textW + 34);
     const bh = 44;
 
-    ctx.fillStyle = isRude && !reactLine ? "#ffe4e6" : isHappyExit ? "#ecfdf5" : "#fffdf7";
+    ctx.fillStyle = isDisguiseLunge && !reactLine
+      ? "#dc2626"
+      : isRude && !reactLine
+        ? "#ffe4e6"
+        : isHappyExit
+          ? "#ecfdf5"
+          : "#fffdf7";
     ctx.strokeStyle = "#182130";
     ctx.lineWidth = 3.5;
     ctx.beginPath();
@@ -3393,13 +3853,36 @@ body {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isRude && !reactLine ? "#b91c1c" : "#182130";
+    ctx.fillStyle = isDisguiseLunge && !reactLine ? "#ffffff" : isRude && !reactLine ? "#b91c1c" : "#182130";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(bubbleText, 0, 1);
 
-    // 超黏人 ×2 / 噴嚏狀態警示 / 急性子徽章（僅遊戲中顯示，不於首頁待機顯示）
-    if (state === "playing" && !reactLine && isSneeze) {
+    // 隱藏客人／特殊狀態徽章（僅遊戲中顯示，不於首頁待機顯示）
+    if (state === "playing" && !reactLine && isDisguiseLunge) {
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bw * 0.5 - 39, -bh * 0.5 - 16, 76, 24, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#182130";
+      ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText("← 快反擊!", bw * 0.5 - 1, -bh * 0.5 - 4);
+    } else if (state === "playing" && !reactLine && isBass) {
+      const bColor = c.bassStage === 0 ? "#06b6d4" : c.bassStage === 1 ? "#eab308" : "#ef4444";
+      ctx.fillStyle = bColor;
+      ctx.strokeStyle = "#182130";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bw * 0.5 - 32, -bh * 0.5 - 16, 62, 24, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText("🎧 ×" + c.hitsLeft, bw * 0.5 - 1, -bh * 0.5 - 4);
+    } else if (state === "playing" && !reactLine && isSneeze) {
       const isTut = tutorialStep >= 0;
       const badgeW = isTut ? 74 : 62;
       ctx.fillStyle = "#6366f1";
@@ -3518,6 +4001,40 @@ body {
     // 疊加櫃檯前景層（維持固定不位移）
     drawCounterForeground();
 
+    // 偽裝型露餡：半透明暗紅子彈時間濾鏡＋聚焦暗角
+    if (state === "playing" && currentCustomer && currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed) {
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 18);
+      ctx.save();
+      const btGrad = ctx.createRadialGradient(W * 0.5, 340, 90, W * 0.5, 360, 420);
+      btGrad.addColorStop(0, "rgba(127, 29, 29, 0.08)");
+      btGrad.addColorStop(0.65, "rgba(127, 29, 29, " + (0.34 + pulse * 0.1).toFixed(3) + ")");
+      btGrad.addColorStop(1, "rgba(69, 10, 10, " + (0.64 + pulse * 0.1).toFixed(3) + ")");
+      ctx.fillStyle = btGrad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 過敏原喪屍閃避成功：半透明白霧噴嚏風暴
+    if (mistAnim > 0) {
+      const ma = Math.sin(mistAnim * Math.PI);
+      ctx.save();
+      const mistGrad = ctx.createLinearGradient(0, 130, W, 460);
+      mistGrad.addColorStop(0, "rgba(240, 249, 255, " + (ma * 0.62).toFixed(3) + ")");
+      mistGrad.addColorStop(0.5, "rgba(224, 242, 254, " + (ma * 0.48).toFixed(3) + ")");
+      mistGrad.addColorStop(1, "rgba(186, 230, 253, " + (ma * 0.22).toFixed(3) + ")");
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, 110, W, 390);
+      for (let m = 0; m < 6; m++) {
+        const mx = ((1 - mistAnim) * 260 + m * 85) % (W + 120) - 60;
+        const my = 175 + (m % 3) * 95;
+        ctx.fillStyle = "rgba(255, 255, 255, " + (ma * 0.32).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(mx, my, 46 + (m % 2) * 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // 閃避成功時改以不擋視線的「櫃檯防護光暈＋呼嘯風壓線」回饋
     if (duckAnim > 0) {
       const a = Math.sin(duckAnim * Math.PI);
@@ -3545,7 +4062,7 @@ body {
 
     drawPatienceBar();
 
-    // 飛出道具（飯糰／掃把／熱美式）
+    // 飛出道具（飯糰／掃把／熱美式／飛出耳罩）
     for (let i = 0; i < flyingProps.length; i++) {
       const fp = flyingProps[i];
       const a = Math.max(0, fp.life / fp.maxLife);
@@ -3553,10 +4070,26 @@ body {
       ctx.globalAlpha = a;
       ctx.translate(fp.x, fp.y);
       ctx.rotate(fp.rot);
-      ctx.font = "44px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(fp.emoji, 0, 0);
+      if (fp.kind === "earcup") {
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = fp.color || "#22d3ee";
+        ctx.shadowColor = fp.color || "#22d3ee";
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(-13, -22, 26, 44, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fp.color || "#22d3ee";
+        ctx.beginPath();
+        ctx.roundRect(-5, -12, 10, 24, 4);
+        ctx.fill();
+      } else {
+        ctx.font = "44px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fp.emoji, 0, 0);
+      }
       ctx.restore();
     }
 
