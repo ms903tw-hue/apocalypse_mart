@@ -1250,7 +1250,7 @@ body {
             <div><strong>🤧 過敏原喪屍</strong>（15人後）：紅鼻頭飄花粉，先 <span class="pill pill-purple">↓ 躲噴嚏</span> 再處理原本方向（×2.2＋2連擊）</div>
           </div>
           <div class="rule-row" style="font-size:11.5px;">
-            <div><strong>🎧 重低音喪屍</strong>（25人後）：戴霓虹耳機，連掃 <span class="pill pill-red">← × 3</span> 打飛左右耳罩再趕走（+40小費＋×2.5）</div>
+            <div><strong>🎧 重低音喪屍</strong>（25人後）：戴霓虹耳機，依序 <span class="pill pill-red">←</span> <span class="pill pill-green">→</span> <span class="pill pill-gold">↑</span> 打飛左右耳罩再頂飛（+40小費＋×2.5）</div>
           </div>
           <div class="rule-row" style="font-size:11.5px;">
             <div><strong>😈 偽裝型喪屍</strong>（35人後）：眼角閃紅光＋紫紅火花，直接左滑識破不扣星；<span class="pill pill-green">→</span> 誘敵再 <span class="pill pill-red">← 反殺</span> 賺 ×3＋2連擊！</div>
@@ -2920,6 +2920,9 @@ body {
       c.type === "sneeze" ? "down" : "mid";
     if (c.variant === "allergy" && c.allergySneeze) {
       expected = "down";
+    } else if (c.variant === "bass") {
+      // 重低音喪屍三段方向連招：第 1 下 ←（打飛左耳罩）→ 第 2 下 →（打飛右耳罩）→ 第 3 下 ↑（整隻掃飛）
+      expected = c.bassStage === 0 ? "left" : c.bassStage === 1 ? "right" : "mid";
     }
 
     let isCorrect = action === expected;
@@ -3067,7 +3070,7 @@ body {
     }
 
     if (isCorrect) {
-      spawnProp(action);
+      spawnProp(c.variant === "bass" ? "left" : action);
 
       // 隱藏客人 2：重低音喪屍（方案 B：爽快三連掃，前兩下各打飛一邊耳罩＋+20 小費分）
       if (c.variant === "bass" && c.hitsLeft > 1) {
@@ -3246,9 +3249,9 @@ body {
         shakeMag = 6.5;
       } else if (customSfx === "bassFinish") {
         audio.playBassHit(3);
-        exitVx = -680;
-        exitVy = -280;
-        exitRot = -11;
+        exitVx = 0;
+        exitVy = -580;
+        exitRot = 10.5;
         reactLine = customReact || "我的歌還沒聽完—！";
         burstColor = "#22d3ee";
       } else if (action === "right") {
@@ -3872,6 +3875,7 @@ body {
       ctx.fillText("← 快反擊!", bw * 0.5 - 1, -bh * 0.5 - 4);
     } else if (state === "playing" && !reactLine && isBass) {
       const bColor = c.bassStage === 0 ? "#06b6d4" : c.bassStage === 1 ? "#eab308" : "#ef4444";
+      const bLabel = c.bassStage === 0 ? "🎧 ←" : c.bassStage === 1 ? "🎧 →" : "🎧 ↑";
       ctx.fillStyle = bColor;
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
@@ -3881,20 +3885,18 @@ body {
       ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
-      ctx.fillText("🎧 ×" + c.hitsLeft, bw * 0.5 - 1, -bh * 0.5 - 4);
-    } else if (state === "playing" && !reactLine && isSneeze) {
-      const isTut = tutorialStep >= 0;
-      const badgeW = isTut ? 74 : 62;
+      ctx.fillText(bLabel, bw * 0.5 - 1, -bh * 0.5 - 4);
+    } else if (state === "playing" && !reactLine && isSneeze && tutorialStep >= 0) {
       ctx.fillStyle = "#6366f1";
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(bw * 0.5 - badgeW * 0.5 - 1, -bh * 0.5 - 16, badgeW, 24, 10);
+      ctx.roundRect(bw * 0.5 - 38, -bh * 0.5 - 16, 74, 24, 10);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
-      ctx.fillText(isTut ? "↓ 快蹲下!" : "快噴嚏!", bw * 0.5 - 1, -bh * 0.5 - 4);
+      ctx.fillText("↓ 快蹲下!", bw * 0.5 - 1, -bh * 0.5 - 4);
     } else if (state === "playing" && !reactLine && c.hitsLeft && c.hitsLeft > 1) {
       ctx.fillStyle = "#ef4444";
       ctx.strokeStyle = "#182130";
