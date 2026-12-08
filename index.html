@@ -669,50 +669,212 @@ body {
   font-family: inherit;
 }
 
-.ach-grid {
+.ach-progress-wrap {
+  margin: 4px 0 10px;
+}
+
+.ach-progress-track {
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 2px solid #1b2233;
+  overflow: hidden;
+}
+
+.ach-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #10b981 0%, #f59e0b 65%, #ef4444 100%);
+  transition: width 0.35s ease;
+}
+
+.ach-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ach-tab {
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ach-tab.active {
+  background: #1b2233;
+  color: #fffaf0;
+  border-color: #1b2233;
+}
+
+.ach-grid {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  max-height: 330px;
+  max-height: 320px;
   overflow-y: auto;
-  margin: 12px 0 14px;
+  margin: 0 0 14px;
+  padding-right: 2px;
   text-align: left;
 }
 
 .ach-item {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 8px;
-  border-radius: 11px;
-  border: 2px solid #cbd5e1;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 13px;
+  border: 2px dashed #cbd5e1;
   background: #f1f5f9;
-  opacity: 0.62;
+  color: #64748b;
 }
 
 .ach-item.unlocked {
-  opacity: 1;
-  background: #fffbeb;
-  border-color: #f59e0b;
-}
-
-.ach-icon {
-  font-size: 20px;
-  line-height: 1.1;
-  flex-shrink: 0;
-}
-
-.ach-info-name {
-  font-size: 12px;
-  font-weight: 900;
+  border: 2.5px solid #1b2233;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  box-shadow: 0 3px 0 #1b2233;
   color: #182130;
 }
 
-.ach-info-desc {
-  font-size: 10.5px;
-  font-weight: 600;
+.ach-item.unlocked.tier-legend {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #fbcfe8 100%);
+}
+
+.ach-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #e2e8f0;
+  border: 2px solid #cbd5e1;
+  font-size: 20px;
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+
+.ach-item.unlocked .ach-icon-wrap {
+  background: #ffffff;
+  border-color: #1b2233;
+  box-shadow: 0 2px 0 #1b2233;
+  filter: none;
+  opacity: 1;
+}
+
+.ach-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.ach-info-name {
+  font-size: 13px;
+  font-weight: 900;
   color: #475569;
-  line-height: 1.3;
+}
+
+.ach-item.unlocked .ach-info-name {
+  color: #182130;
+}
+
+.ach-tier {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(27, 34, 51, 0.25);
+  letter-spacing: 0.04em;
+}
+
+.ach-tier-bronze { background: #fed7aa; color: #9a3412; }
+.ach-tier-silver { background: #e2e8f0; color: #334155; }
+.ach-tier-gold   { background: #fde68a; color: #92400e; }
+.ach-tier-legend { background: #f5d0fe; color: #86198f; }
+
+.ach-status-badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.ach-status-done {
+  background: #10b981;
+  color: #ffffff;
+  border: 2px solid #1b2233;
+  box-shadow: 0 2px 0 #1b2233;
+}
+
+.ach-status-lock {
+  background: #e2e8f0;
+  color: #64748b;
+  border: 1.5px solid #cbd5e1;
+}
+
+.ach-info-desc {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.ach-item.unlocked .ach-info-desc {
+  color: #475569;
+}
+
+.ach-mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.ach-mini-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  overflow: hidden;
+}
+
+.ach-mini-fill {
+  height: 100%;
+  background: #f59e0b;
+  border-radius: 999px;
+}
+
+.ach-mini-text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-empty {
+  text-align: center;
+  padding: 26px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
 }
 
 .stat-label {
@@ -1136,7 +1298,17 @@ body {
       <div class="card">
         <div class="open-sign">末日店長榮譽牆</div>
         <h2 class="result-title">店長勳章</h2>
-        <p id="ach-count-sub" class="subtitle">已收集 0 / 12 個勳章</p>
+        <p id="ach-count-sub" class="subtitle" style="margin-bottom: 6px;">已達成 0 / 18 個勳章（0%）</p>
+        <div class="ach-progress-wrap">
+          <div class="ach-progress-track">
+            <div id="ach-progress-fill" class="ach-progress-fill"></div>
+          </div>
+        </div>
+        <div class="ach-tabs" role="tablist">
+          <button type="button" class="ach-tab active" data-filter="all">全部</button>
+          <button type="button" class="ach-tab" data-filter="todo">未達成</button>
+          <button type="button" class="ach-tab" data-filter="done">✓ 已達成</button>
+        </div>
         <div id="ach-grid" class="ach-grid"></div>
         <button id="ach-close-btn" class="primary-btn" type="button">返回</button>
       </div>
@@ -1730,23 +1902,43 @@ body {
   const MAX_STARS = 3;
   const STORAGE_KEY = "apocalypse_mart_best_v2";
   const STORAGE_COMBO_KEY = "apocalypse_mart_best_combo_v2";
-  const STORAGE_ACH_KEY = "apocalypse_mart_ach_v2";
+  const STORAGE_ACH_KEY = "apocalypse_mart_ach_v3";
   const STORAGE_CAREER_KEY = "apocalypse_mart_career_v1";
   const STORAGE_TUT_KEY = "apocalypse_mart_tut_done_v1";
 
+  const TIER_META = {
+    bronze: { label: "入門", cls: "ach-tier-bronze" },
+    silver: { label: "進階", cls: "ach-tier-silver" },
+    gold:   { label: "高手", cls: "ach-tier-gold" },
+    legend: { label: "傳說", cls: "ach-tier-legend" }
+  };
+
   const ACHIEVEMENTS = [
-    { id: "first_shift", icon: "🏪", name: "初次打卡", desc: "單局服務滿 10 位客人" },
-    { id: "combo_15", icon: "🔥", name: "宵夜狂熱", desc: "單局達成 15 連擊" },
-    { id: "combo_35", icon: "⚡", name: "神手店員", desc: "單局達成 35 連擊" },
-    { id: "combo_60", icon: "🌟", name: "無雙連擊", desc: "單局達成 60 連擊" },
-    { id: "perfect_30", icon: "💎", name: "零失誤夜班", desc: "0 失誤連續服務 30 位客人" },
-    { id: "sneeze_10", icon: "🙈", name: "凌波微步", desc: "單局成功閃避 10 次大噴嚏" },
-    { id: "speed_demon", icon: "⏱️", name: "閃電收銀員", desc: "單局達成 15 次極速處理" },
-    { id: "dawn_55", icon: "🌅", name: "撐破天亮", desc: "單局服務滿 55 位客人" },
-    { id: "score_1500", icon: "💰", name: "千分店長", desc: "單局分數突破 1,500 分" },
-    { id: "score_3500", icon: "👑", name: "末日超商之神", desc: "單局分數突破 3,500 分" },
-    { id: "total_served_150", icon: "🧾", name: "深夜勞模", desc: "累計服務 150 位客人", goalKey: "totalServed", goalVal: 150 },
-    { id: "total_shifts_5", icon: "🌙", name: "全勤夜班王", desc: "累計完成 5 場夜班", goalKey: "totalShifts", goalVal: 5 }
+    // 入門（3）
+    { id: "first_shift", tier: "bronze", icon: "🏪", name: "初次打卡", desc: "單局服務滿 15 位客人" },
+    { id: "combo_20", tier: "bronze", icon: "🔥", name: "進入 SUPER", desc: "單局達成 20 連擊", bestKey: "bestCombo", goalVal: 20 },
+    { id: "total_shifts_5", tier: "bronze", icon: "🌙", name: "夜班常客", desc: "累計完成 5 場夜班", goalKey: "totalShifts", goalVal: 5 },
+
+    // 進階（5）
+    { id: "perfect_40", tier: "silver", icon: "💎", name: "零失誤夜班", desc: "0 失誤連續服務 40 位客人" },
+    { id: "combo_50", tier: "silver", icon: "⚡", name: "神手店員", desc: "單局達成 50 連擊", bestKey: "bestCombo", goalVal: 50 },
+    { id: "sneeze_15", tier: "silver", icon: "🙈", name: "凌波微步", desc: "單局成功閃避 15 次大噴嚏" },
+    { id: "speed_demon_25", tier: "silver", icon: "⏱️", name: "閃電收銀員", desc: "單局達成 25 次極速處理" },
+    { id: "score_3000", tier: "silver", icon: "💰", name: "三千金店長", desc: "單局營業額突破 3,000", bestKey: "bestScore", goalVal: 3000 },
+
+    // 高手（5）
+    { id: "dawn_80", tier: "gold", icon: "🌅", name: "撐破天亮", desc: "單局服務滿 80 位客人" },
+    { id: "combo_85", tier: "gold", icon: "🌟", name: "無雙連擊", desc: "單局達成 85 連擊", bestKey: "bestCombo", goalVal: 85 },
+    { id: "perfect_70", tier: "gold", icon: "🛡️", name: "完美無瑕", desc: "0 失誤連續服務 70 位客人" },
+    { id: "score_6000", tier: "gold", icon: "💠", name: "黃金大夜班", desc: "單局營業額突破 6,000", bestKey: "bestScore", goalVal: 6000 },
+    { id: "coffee_hero_20", tier: "gold", icon: "☕", name: "深夜咖啡神", desc: "單局為 20 位活人遞上熱美式" },
+
+    // 傳說（5）
+    { id: "combo_120", tier: "legend", icon: "☄️", name: "光速神話", desc: "單局達成 120 連擊", bestKey: "bestCombo", goalVal: 120 },
+    { id: "score_10000", tier: "legend", icon: "👑", name: "破萬傳奇店長", desc: "單局營業額突破 10,000", bestKey: "bestScore", goalVal: 10000 },
+    { id: "total_served_500", tier: "legend", icon: "🧾", name: "超商活化石", desc: "累計服務 500 位客人", goalKey: "totalServed", goalVal: 500 },
+    { id: "total_swept_150", tier: "legend", icon: "🧹", name: "掃把宗師", desc: "累計趕走 150 位暴躁喪屍", goalKey: "totalSwept", goalVal: 150 },
+    { id: "total_shifts_25", tier: "legend", icon: "🏆", name: "終身模範店長", desc: "累計完成 25 場夜班", goalKey: "totalShifts", goalVal: 25 }
   ];
 
   const RANKS = [
@@ -1790,6 +1982,9 @@ body {
   const achOverlay = document.getElementById("ach-overlay");
   const achGridEl = document.getElementById("ach-grid");
   const achCountSubEl = document.getElementById("ach-count-sub");
+  const achProgressFillEl = document.getElementById("ach-progress-fill");
+  const achTabBtns = Array.prototype.slice.call(document.querySelectorAll(".ach-tab"));
+  let achFilter = "all";
   const achCloseBtn = document.getElementById("ach-close-btn");
   const nextGoalBoxEl = document.getElementById("next-goal-box");
   const nextGoalTextEl = document.getElementById("next-goal-text");
@@ -1951,6 +2146,7 @@ body {
   let score = 0;
   let servedCount = 0;
   let sneezeDodgedCount = 0;
+  let coffeeServedCount = 0;
   let fastServeCount = 0;
   let hadMistake = false;
   let newlyUnlocked = [];
@@ -2031,14 +2227,15 @@ body {
   function loadCareerStats() {
     try {
       const raw = window.localStorage.getItem(STORAGE_CAREER_KEY);
-      if (!raw) return { totalServed: 0, totalShifts: 0 };
+      if (!raw) return { totalServed: 0, totalShifts: 0, totalSwept: 0 };
       const parsed = JSON.parse(raw);
       return {
         totalServed: Number(parsed && parsed.totalServed) || 0,
-        totalShifts: Number(parsed && parsed.totalShifts) || 0
+        totalShifts: Number(parsed && parsed.totalShifts) || 0,
+        totalSwept: Number(parsed && parsed.totalSwept) || 0
       };
     } catch (e) {
-      return { totalServed: 0, totalShifts: 0 };
+      return { totalServed: 0, totalShifts: 0, totalSwept: 0 };
     }
   }
 
@@ -2107,23 +2304,78 @@ body {
 
   function renderAchModal() {
     const cnt = getUnlockedCount();
-    achCountSubEl.textContent = "已收集 " + cnt + " / " + ACHIEVEMENTS.length + " 個勳章";
+    const total = ACHIEVEMENTS.length;
+    const pct = Math.round((cnt / total) * 100);
+    achCountSubEl.textContent = "已達成 " + cnt + " / " + total + " 個勳章（" + pct + "%）";
+    if (achProgressFillEl) {
+      achProgressFillEl.style.width = pct + "%";
+    }
+
+    for (let t = 0; t < achTabBtns.length; t++) {
+      const btn = achTabBtns[t];
+      const f = btn.getAttribute("data-filter");
+      btn.classList.toggle("active", f === achFilter);
+      if (f === "all") btn.textContent = "全部 (" + total + ")";
+      else if (f === "todo") btn.textContent = "未達成 (" + (total - cnt) + ")";
+      else if (f === "done") btn.textContent = "✓ 已達成 (" + cnt + ")";
+    }
+
     achGridEl.innerHTML = "";
+    let shown = 0;
     for (let i = 0; i < ACHIEVEMENTS.length; i++) {
       const a = ACHIEVEMENTS[i];
       const ok = !!unlockedAch[a.id];
+      if (achFilter === "done" && !ok) continue;
+      if (achFilter === "todo" && ok) continue;
+      shown += 1;
+
+      const tier = TIER_META[a.tier] || TIER_META.bronze;
       const item = document.createElement("div");
-      item.className = "ach-item" + (ok ? " unlocked" : "");
-      let descHtml = a.desc;
-      if (!ok && a.goalKey) {
-        const cur = Math.min(a.goalVal, careerStats[a.goalKey] || 0);
-        descHtml += "（" + cur + " / " + a.goalVal + "）";
+      item.className = "ach-item" + (ok ? " unlocked tier-" + a.tier : "");
+
+      let miniBarHtml = "";
+      if (!ok && a.goalVal) {
+        let cur = 0;
+        let prefix = "";
+        if (a.goalKey) {
+          cur = Math.min(a.goalVal, careerStats[a.goalKey] || 0);
+        } else if (a.bestKey === "bestScore") {
+          cur = Math.min(a.goalVal, bestScore);
+          prefix = "最高 ";
+        } else if (a.bestKey === "bestCombo") {
+          cur = Math.min(a.goalVal, bestCombo);
+          prefix = "最高 ";
+        }
+        const ratio = Math.min(100, Math.round((cur / a.goalVal) * 100));
+        miniBarHtml =
+          '<div class="ach-mini-bar">' +
+            '<div class="ach-mini-track"><div class="ach-mini-fill" style="width:' + ratio + '%"></div></div>' +
+            '<span class="ach-mini-text">' + prefix + cur + ' / ' + a.goalVal + '</span>' +
+          '</div>';
       }
+
       item.innerHTML =
-        '<span class="ach-icon">' + (ok ? a.icon : "🔒") + '</span>' +
-        '<div><div class="ach-info-name">' + a.name + '</div>' +
-        '<div class="ach-info-desc">' + descHtml + '</div></div>';
+        '<div class="ach-icon-wrap">' + (ok ? a.icon : "🔒") + '</div>' +
+        '<div class="ach-body">' +
+          '<div class="ach-head">' +
+            '<span class="ach-info-name">' + a.name + '</span>' +
+            '<span class="ach-tier ' + tier.cls + '">' + tier.label + '</span>' +
+          '</div>' +
+          '<div class="ach-info-desc">' + a.desc + '</div>' +
+          miniBarHtml +
+        '</div>' +
+        '<span class="ach-status-badge ' + (ok ? 'ach-status-done">✓ 已達成' : 'ach-status-lock">未達成') + '</span>';
+
       achGridEl.appendChild(item);
+    }
+
+    if (shown === 0) {
+      const empty = document.createElement("div");
+      empty.className = "ach-empty";
+      empty.textContent = achFilter === "done"
+        ? "尚未解鎖任何勳章，快打卡上班挑戰吧！"
+        : "太強了！全部 18 個店長勳章都已制霸！👑";
+      achGridEl.appendChild(empty);
     }
   }
 
@@ -2297,6 +2549,7 @@ body {
     score = 0;
     servedCount = 0;
     sneezeDodgedCount = 0;
+    coffeeServedCount = 0;
     fastServeCount = 0;
     hadMistake = false;
     newlyUnlocked = [];
@@ -2332,7 +2585,7 @@ body {
 
   function startGame(forceTutorial) {
     audio.unlock();
-    const fromStart = state === "start";
+    const fromStart = state === "title";
     const prevIdleCustomer = fromStart ? currentCustomer : null;
     const runTut = forceTutorial === true ? true : !hasDoneTutorial;
     resetGame(runTut);
@@ -2400,6 +2653,7 @@ body {
       careerStats.totalShifts += 1;
       saveCareerStats();
       if (careerStats.totalShifts >= 5) unlockAchievement("total_shifts_5");
+      if (careerStats.totalShifts >= 25) unlockAchievement("total_shifts_25");
     }
 
     const prevBestScore = bestScore;
@@ -2621,10 +2875,12 @@ body {
 
       servedCount += 1;
       careerStats.totalServed += 1;
+      if (c.type === "rude") careerStats.totalSwept = (careerStats.totalSwept || 0) + 1;
       saveCareerStats();
       combo += 1;
       if (combo > maxCombo) maxCombo = combo;
       if (c.type === "sneeze") sneezeDodgedCount += 1;
+      if (c.type === "human") coffeeServedCount += 1;
       if (c.patience / c.maxPatience >= 0.75) fastServeCount += 1;
 
       // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出
@@ -2667,18 +2923,23 @@ body {
       const gain = Math.round(baseGain * feverMult);
       score += gain;
 
-      // 成就解鎖檢查（入門 / 單局技巧 / 跨局累積）
-      if (servedCount >= 10) unlockAchievement("first_shift");
-      if (combo >= 15) unlockAchievement("combo_15");
-      if (combo >= 35) unlockAchievement("combo_35");
-      if (combo >= 60) unlockAchievement("combo_60");
-      if (servedCount >= 30 && !hadMistake) unlockAchievement("perfect_30");
-      if (sneezeDodgedCount >= 10) unlockAchievement("sneeze_10");
-      if (fastServeCount >= 15) unlockAchievement("speed_demon");
-      if (servedCount >= 55) unlockAchievement("dawn_55");
-      if (score >= 1500) unlockAchievement("score_1500");
-      if (score >= 3500) unlockAchievement("score_3500");
-      if (careerStats.totalServed >= 150) unlockAchievement("total_served_150");
+      // 成就解鎖檢查（入門 / 進階 / 高手 / 傳說）
+      if (servedCount >= 15) unlockAchievement("first_shift");
+      if (combo >= 20) unlockAchievement("combo_20");
+      if (servedCount >= 40 && !hadMistake) unlockAchievement("perfect_40");
+      if (combo >= 50) unlockAchievement("combo_50");
+      if (sneezeDodgedCount >= 15) unlockAchievement("sneeze_15");
+      if (fastServeCount >= 25) unlockAchievement("speed_demon_25");
+      if (score >= 3000) unlockAchievement("score_3000");
+      if (servedCount >= 80) unlockAchievement("dawn_80");
+      if (combo >= 85) unlockAchievement("combo_85");
+      if (servedCount >= 70 && !hadMistake) unlockAchievement("perfect_70");
+      if (score >= 6000) unlockAchievement("score_6000");
+      if (coffeeServedCount >= 20) unlockAchievement("coffee_hero_20");
+      if (combo >= 120) unlockAchievement("combo_120");
+      if (score >= 10000) unlockAchievement("score_10000");
+      if (careerStats.totalServed >= 500) unlockAchievement("total_served_500");
+      if (careerStats.totalSwept >= 150) unlockAchievement("total_swept_150");
 
       // 檢查是否進入下一時段
       for (let i = SHIFTS.length - 1; i >= 0; i--) {
@@ -2901,7 +3162,7 @@ body {
 
     if (state !== "playing") {
       // 開始畫面：讓櫃檯前的展示客人晃動並輪流探頭打招呼
-      if (state === "start" && currentCustomer) {
+      if (state === "title" && currentCustomer) {
         if (currentCustomer.enterAnim > 0) {
           currentCustomer.enterAnim = Math.max(0, currentCustomer.enterAnim - dt * 5.2);
         }
@@ -3477,6 +3738,12 @@ body {
   achOverlay.addEventListener("click", function (e) {
     if (e.target === achOverlay) achOverlay.classList.add("hidden");
   });
+  for (let t = 0; t < achTabBtns.length; t++) {
+    achTabBtns[t].addEventListener("click", function () {
+      achFilter = this.getAttribute("data-filter") || "all";
+      renderAchModal();
+    });
+  }
 
   startManualBtn.addEventListener("click", function () {
     manualOverlay.classList.remove("hidden");
