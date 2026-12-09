@@ -1511,7 +1511,7 @@ body {
               <div class="pill-seq">
                 <span class="pill pill-green">→ 誘敵</span>
                 <span class="pill-arrow">→</span>
-                <span class="pill pill-red">← 子彈反殺</span>
+                <span class="pill pill-red">← 反殺</span>
               </div>
               <div class="rule-desc">眼角閃紅光＋紫紅火花！直接 ← 識破也不扣星。</div>
               <div class="rule-reward">獎勵：反殺營業額 ×3.0 ＋ 2 連擊</div>
@@ -3033,7 +3033,7 @@ body {
           msg = "😈 眼角閃紅光＝偽裝喪屍！先 → 誘敵再 ← 反殺賺 3 倍（直接 ← 也行）";
           hi = "right";
         } else {
-          msg = "⚡ 原形畢露！趁子彈時間立刻 ← 左滑反殺！";
+          msg = "⚡ 原形畢露！趁現在立刻 ← 左滑反殺！";
           hi = "left";
         }
       }
@@ -3050,14 +3050,8 @@ body {
       return;
     }
 
-    // 3. 正式局隱藏客人即時按鈕亮光引導（僅偽裝型子彈時間反殺時亮左鍵；重低音僅靠頭頂三步進度條）
+    // 3. 正式局不亮下方按鈕（僅靠角色視覺、氣泡與頭頂提示徽章判斷）
     tutBannerEl.classList.add("hidden");
-    if (state === "playing" && currentCustomer) {
-      const c = currentCustomer;
-      if (c.variant === "disguise" && c.disguiseRevealed) {
-        btnLeft.classList.add("tut-highlight");
-      }
-    }
   }
 
   function spawnCustomer() {
