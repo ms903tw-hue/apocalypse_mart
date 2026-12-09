@@ -4374,39 +4374,42 @@ body {
 
   // 關東煮／茶葉蛋鍋＋熱咖啡機柔霧上升熱氣（純柔邊漸層、不生硬線條，與手繪背景自然融合）
   const ODEN_STEAM_PUFFS = [
-    { x: 64,  y: 578, rise: 108, speed: 0.19, phase: 0.00, r0: 14, r1: 36, amp: 9,  peak: 0.15 },
-    { x: 96,  y: 572, rise: 118, speed: 0.17, phase: 0.34, r0: 16, r1: 42, amp: 11, peak: 0.16 },
-    { x: 132, y: 570, rise: 122, speed: 0.21, phase: 0.67, r0: 15, r1: 40, amp: 10, peak: 0.16 },
-    { x: 158, y: 576, rise: 104, speed: 0.18, phase: 0.18, r0: 13, r1: 34, amp: 8,  peak: 0.14 },
-    { x: 80,  y: 582, rise: 112, speed: 0.22, phase: 0.52, r0: 14, r1: 38, amp: 10, peak: 0.14 },
-    { x: 116, y: 578, rise: 116, speed: 0.20, phase: 0.85, r0: 15, r1: 40, amp: 11, peak: 0.15 },
-    { x: 146, y: 580, rise: 108, speed: 0.16, phase: 0.42, r0: 13, r1: 35, amp: 9,  peak: 0.13 }
+    { x: 54,  y: 584, rise: 126, speed: 0.26, phase: 0.00, r0: 14, r1: 38, amp: 10, peak: 0.28 },
+    { x: 76,  y: 576, rise: 138, speed: 0.23, phase: 0.24, r0: 16, r1: 44, amp: 12, peak: 0.31 },
+    { x: 100, y: 580, rise: 142, speed: 0.28, phase: 0.48, r0: 15, r1: 42, amp: 11, peak: 0.30 },
+    { x: 126, y: 572, rise: 148, speed: 0.25, phase: 0.12, r0: 16, r1: 45, amp: 13, peak: 0.32 },
+    { x: 150, y: 578, rise: 136, speed: 0.29, phase: 0.66, r0: 15, r1: 40, amp: 11, peak: 0.30 },
+    { x: 170, y: 582, rise: 124, speed: 0.24, phase: 0.36, r0: 13, r1: 36, amp: 9,  peak: 0.27 },
+    { x: 66,  y: 588, rise: 130, speed: 0.31, phase: 0.78, r0: 14, r1: 38, amp: 11, peak: 0.28 },
+    { x: 90,  y: 584, rise: 140, speed: 0.22, phase: 0.58, r0: 15, r1: 42, amp: 12, peak: 0.29 },
+    { x: 114, y: 578, rise: 146, speed: 0.27, phase: 0.88, r0: 16, r1: 44, amp: 12, peak: 0.31 },
+    { x: 138, y: 584, rise: 136, speed: 0.30, phase: 0.30, r0: 14, r1: 40, amp: 11, peak: 0.29 },
+    { x: 160, y: 580, rise: 128, speed: 0.25, phase: 0.94, r0: 13, r1: 37, amp: 10, peak: 0.27 }
   ];
 
   function drawCounterSteam() {
     ctx.save();
 
-    // 1) 關東煮鍋柔霧上升蒸氣（縱向拉長柔邊光霧，平緩漂浮不搶戲）
+    // 1) 關東煮鍋柔霧上升蒸氣（縱向拉長柔邊光霧，清楚可見且完全無生硬邊緣）
     for (let i = 0; i < ODEN_STEAM_PUFFS.length; i++) {
       const sp = ODEN_STEAM_PUFFS[i];
       const t = (elapsed * sp.speed + sp.phase) % 1;
-      // 平滑淡入淡出（sin^1.5 曲線讓起點與消散端毫無突兀感）
       const env = Math.sin(t * Math.PI);
-      const alpha = env * env * sp.peak;
-      if (alpha <= 0.005) continue;
+      const alpha = Math.pow(env, 1.25) * sp.peak;
+      if (alpha <= 0.006) continue;
 
-      const px = sp.x + Math.sin(t * 4.4 + sp.phase * 6.28) * sp.amp + t * 6;
+      const px = sp.x + Math.sin(t * 4.8 + sp.phase * 6.28) * sp.amp + t * 8;
       const py = sp.y - t * sp.rise;
       const rad = sp.r0 + (sp.r1 - sp.r0) * t;
 
       ctx.save();
       ctx.translate(px, py);
-      ctx.scale(0.88, 1.28);
+      ctx.scale(0.84, 1.34);
       const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
-      rg.addColorStop(0.0, "rgba(255, 250, 238, " + alpha.toFixed(3) + ")");
-      rg.addColorStop(0.38, "rgba(255, 248, 234, " + (alpha * 0.52).toFixed(3) + ")");
-      rg.addColorStop(0.72, "rgba(255, 246, 230, " + (alpha * 0.15).toFixed(3) + ")");
-      rg.addColorStop(1.0, "rgba(255, 246, 230, 0)");
+      rg.addColorStop(0.0, "rgba(255, 252, 242, " + alpha.toFixed(3) + ")");
+      rg.addColorStop(0.36, "rgba(255, 249, 236, " + (alpha * 0.58).toFixed(3) + ")");
+      rg.addColorStop(0.70, "rgba(255, 247, 232, " + (alpha * 0.18).toFixed(3) + ")");
+      rg.addColorStop(1.0, "rgba(255, 247, 232, 0)");
       ctx.fillStyle = rg;
       ctx.beginPath();
       ctx.arc(0, 0, rad, 0, Math.PI * 2);
@@ -4414,22 +4417,22 @@ body {
       ctx.restore();
     }
 
-    // 2) 右側咖啡機熱美式杯微弱細霧
-    for (let c = 0; c < 2; c++) {
-      const ct = (elapsed * 0.26 + c * 0.5) % 1;
+    // 2) 右側咖啡機熱美式杯柔霧細煙
+    for (let c = 0; c < 3; c++) {
+      const ct = (elapsed * 0.34 + c * 0.33) % 1;
       const env = Math.sin(ct * Math.PI);
-      const ca = env * env * 0.13;
-      if (ca <= 0.005) continue;
-      const cx = 366 + Math.sin(ct * 4.5 + c * 2.4) * 4;
-      const cy = 594 - ct * 38;
-      const cr = 7 + ct * 13;
+      const ca = Math.pow(env, 1.25) * 0.24;
+      if (ca <= 0.006) continue;
+      const cx = 366 + Math.sin(ct * 5.0 + c * 2.1) * 5;
+      const cy = 594 - ct * 50;
+      const cr = 8 + ct * 15;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.scale(0.85, 1.3);
+      ctx.scale(0.82, 1.35);
       const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
-      cg.addColorStop(0.0, "rgba(255, 250, 240, " + ca.toFixed(3) + ")");
-      cg.addColorStop(0.55, "rgba(255, 248, 236, " + (ca * 0.35).toFixed(3) + ")");
-      cg.addColorStop(1.0, "rgba(255, 248, 236, 0)");
+      cg.addColorStop(0.0, "rgba(255, 252, 244, " + ca.toFixed(3) + ")");
+      cg.addColorStop(0.45, "rgba(255, 249, 238, " + (ca * 0.45).toFixed(3) + ")");
+      cg.addColorStop(1.0, "rgba(255, 249, 238, 0)");
       ctx.fillStyle = cg;
       ctx.beginPath();
       ctx.arc(0, 0, cr, 0, Math.PI * 2);
