@@ -1111,6 +1111,7 @@ body {
   .rule-row { font-size: 11.5px; }
   .hero-title { font-size: 30px; }
   .dock-btn { font-size: 12.5px; padding: 9px 8px; }
+  .dock-tut-btn { font-size: 11px; padding: 6px 6px; }
   .gameover-sub-row button,
   .gameover-tut-row button { font-size: 11.5px; padding: 8px 6px; }
 }
@@ -1288,6 +1289,38 @@ body {
   color: #92400e;
 }
 
+.start-tut-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.dock-tut-btn {
+  padding: 7px 8px;
+  border-radius: 11px;
+  border: 2px solid #1b2233;
+  background: rgba(226, 232, 240, 0.94);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1b2233;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.dock-tut-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1b2233;
+}
+
+.dock-tut-special {
+  background: rgba(254, 243, 199, 0.95);
+  border-color: #d97706;
+  color: #92400e;
+}
+
 .start-tip {
   font-size: 11.5px;
   font-weight: 700;
@@ -1413,7 +1446,11 @@ body {
         <button id="start-btn" class="primary-btn start-cta" type="button">打卡上班！</button>
         <div class="start-sub-row">
           <button id="start-manual-btn" class="dock-btn" type="button">📖 員工手冊</button>
-          <button id="start-ach-btn" class="dock-btn dock-btn-ach" type="button">🏆 勳章 0/12</button>
+          <button id="start-ach-btn" class="dock-btn dock-btn-ach" type="button">🏆 勳章 0/18</button>
+        </div>
+        <div class="start-tut-row">
+          <button id="start-basic-tut-btn" class="dock-tut-btn" type="button">🎓 4 步新手教學</button>
+          <button id="start-special-tut-btn" class="dock-tut-btn dock-tut-special" type="button">✨ 特殊喪屍教學</button>
         </div>
         <p id="start-tip" class="start-tip">首次上班附 4 步互動教學・四向滑動即可應對</p>
       </div>
@@ -2425,6 +2462,8 @@ body {
   const startOverlay = document.getElementById("start-overlay");
   const startBtn = document.getElementById("start-btn");
   const startManualBtn = document.getElementById("start-manual-btn");
+  const startBasicTutBtn = document.getElementById("start-basic-tut-btn");
+  const startSpecialTutBtn = document.getElementById("start-special-tut-btn");
   const gameoverManualBtn = document.getElementById("gameover-manual-btn");
   const manualPracticeSpecialBtn = document.getElementById("manual-practice-special-btn");
   const startBestPillEl = document.getElementById("start-best-pill");
@@ -4302,6 +4341,95 @@ body {
     }
   }
 
+  // 關東煮／茶葉蛋鍋＋熱咖啡機動態上升熱煙（開始畫面與遊戲中皆持續飄動）
+  const ODEN_STEAM_PUFFS = [
+    { x: 56,  y: 598, rise: 138, speed: 0.31, phase: 0.00, r0: 11, r1: 30, amp: 13 },
+    { x: 78,  y: 576, rise: 146, speed: 0.27, phase: 0.28, r0: 12, r1: 34, amp: 15 },
+    { x: 102, y: 596, rise: 142, speed: 0.34, phase: 0.54, r0: 10, r1: 28, amp: 12 },
+    { x: 128, y: 574, rise: 152, speed: 0.29, phase: 0.15, r0: 13, r1: 36, amp: 16 },
+    { x: 150, y: 594, rise: 140, speed: 0.33, phase: 0.72, r0: 11, r1: 30, amp: 14 },
+    { x: 168, y: 578, rise: 132, speed: 0.28, phase: 0.43, r0: 10, r1: 27, amp: 12 },
+    { x: 68,  y: 586, rise: 128, speed: 0.36, phase: 0.86, r0: 9,  r1: 26, amp: 11 },
+    { x: 118, y: 584, rise: 148, speed: 0.25, phase: 0.62, r0: 12, r1: 34, amp: 15 },
+    { x: 142, y: 582, rise: 136, speed: 0.32, phase: 0.08, r0: 10, r1: 29, amp: 13 },
+    { x: 88,  y: 592, rise: 134, speed: 0.30, phase: 0.38, r0: 10, r1: 28, amp: 12 }
+  ];
+  const ODEN_STEAM_RIBBONS = [
+    { x: 64,  y: 588, h: 122, speed: 2.1, phase: 0.4, amp: 11, width: 10 },
+    { x: 104, y: 582, h: 134, speed: 1.8, phase: 2.1, amp: 13, width: 12 },
+    { x: 146, y: 580, h: 128, speed: 2.3, phase: 3.8, amp: 12, width: 11 },
+    { x: 168, y: 586, h: 112, speed: 1.9, phase: 5.0, amp: 9,  width: 9  }
+  ];
+
+  function drawCounterSteam() {
+    ctx.save();
+
+    // 1) 關東煮鍋柔和捲曲上升熱氣絲帶
+    for (let i = 0; i < ODEN_STEAM_RIBBONS.length; i++) {
+      const rb = ODEN_STEAM_RIBBONS[i];
+      const sway1 = Math.sin(elapsed * rb.speed + rb.phase) * rb.amp;
+      const sway2 = Math.cos(elapsed * (rb.speed * 0.85) + rb.phase + 1.2) * (rb.amp * 1.15);
+      const topX = rb.x + sway2 * 0.8 + 8;
+      const topY = rb.y - rb.h;
+
+      const grad = ctx.createLinearGradient(rb.x, rb.y, topX, topY);
+      grad.addColorStop(0.0, "rgba(255, 250, 236, 0)");
+      grad.addColorStop(0.22, "rgba(255, 250, 236, 0.24)");
+      grad.addColorStop(0.62, "rgba(255, 248, 232, 0.16)");
+      grad.addColorStop(1.0, "rgba(255, 250, 236, 0)");
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = rb.width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(rb.x, rb.y);
+      ctx.bezierCurveTo(
+        rb.x + sway1, rb.y - rb.h * 0.33,
+        rb.x - sway2, rb.y - rb.h * 0.68,
+        topX, topY
+      );
+      ctx.stroke();
+    }
+
+    // 2) 關東煮鍋柔霧上升蒸氣團（連續飄散不中斷）
+    for (let i = 0; i < ODEN_STEAM_PUFFS.length; i++) {
+      const sp = ODEN_STEAM_PUFFS[i];
+      const t = (elapsed * sp.speed + sp.phase) % 1;
+      const alpha = Math.sin(t * Math.PI) * 0.28;
+      if (alpha <= 0.01) continue;
+      const px = sp.x + Math.sin(t * 5.2 + sp.phase * 6.28) * sp.amp + t * 10;
+      const py = sp.y - t * sp.rise;
+      const rad = sp.r0 + (sp.r1 - sp.r0) * t;
+
+      const rg = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
+      rg.addColorStop(0, "rgba(255, 252, 242, " + alpha.toFixed(3) + ")");
+      rg.addColorStop(0.6, "rgba(255, 249, 235, " + (alpha * 0.45).toFixed(3) + ")");
+      rg.addColorStop(1, "rgba(255, 250, 238, 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3) 右側咖啡機熱美式杯微弱細煙
+    for (let c = 0; c < 3; c++) {
+      const ct = (elapsed * 0.42 + c * 0.33) % 1;
+      const ca = Math.sin(ct * Math.PI) * 0.24;
+      const cx = 366 + Math.sin(ct * 6 + c * 2.1) * 5;
+      const cy = 598 - ct * 42;
+      const cr = 6 + ct * 11;
+      const cg = ctx.createRadialGradient(cx, cy, 1, cx, cy, cr);
+      cg.addColorStop(0, "rgba(255, 250, 240, " + ca.toFixed(3) + ")");
+      cg.addColorStop(1, "rgba(255, 250, 240, 0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   function resolveSpriteKey(c, exitMood) {
     if (c.variant === "bass") {
       return c.bassStage >= 2 ? "bass2" : c.bassStage === 1 ? "bass1" : "bass";
@@ -4686,8 +4814,9 @@ body {
       }
     }
 
-    // 疊加櫃檯前景層（維持固定不位移）
+    // 疊加櫃檯前景層（維持固定不位移）＋關東煮／咖啡動態熱氣
     drawCounterForeground();
+    drawCounterSteam();
 
     // 偽裝型露餡：半透明暗紅子彈時間濾鏡＋聚焦暗角
     if (state === "playing" && currentCustomer && currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed) {
@@ -5010,6 +5139,12 @@ body {
   startBtn.addEventListener("click", function () { startGame(false); });
   restartBtn.addEventListener("click", function () { startGame(false); });
   replayTutBtn.addEventListener("click", function () { startGame("basic"); });
+  if (startBasicTutBtn) {
+    startBasicTutBtn.addEventListener("click", function () { startGame("basic"); });
+  }
+  if (startSpecialTutBtn) {
+    startSpecialTutBtn.addEventListener("click", function () { startGame("special"); });
+  }
   if (replaySpecialTutBtn) {
     replaySpecialTutBtn.addEventListener("click", function () { startGame("special"); });
   }
