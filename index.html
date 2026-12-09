@@ -3473,7 +3473,12 @@ body {
           // 第 1 步（右滑）：原形畢露，進入 0.85 秒暗紅子彈時間！
           c.disguiseRevealed = true;
           c.type = "rude";
-          c.line = "！反撲！";
+          c.line = pickRandom([
+            "不演啦！我要咬店員！",
+            "上鉤啦！茶葉蛋全搶走！",
+            "驚不驚喜！我沒帶錢包！",
+            "哈哈哈！今晚宵夜吃你！"
+          ]);
           c.patience = 0.85;
           c.maxPatience = 0.85;
           c.enterAnim = 0.35;
@@ -4165,6 +4170,17 @@ body {
       currentCustomer.patience -= dt;
 
       if (currentCustomer.patience <= 0) {
+        // 玩家在計時歸零瞬間已經朝某方向滑出（>=22px），優先結算該次滑動避免紅條壓線誤判失敗
+        if (pointerState && pointerState.customer === currentCustomer) {
+          const inFlight = getSwipeAction(pointerState.lastDx || 0, pointerState.lastDy || 0, 22);
+          if (inFlight) {
+            pointerState = null;
+            dragOffsetX = 0;
+            dragOffsetY = 0;
+            handleDecision(inFlight);
+            return;
+          }
+        }
         const wasSneeze = currentCustomer.type === "sneeze" || (currentCustomer.variant === "allergy" && currentCustomer.allergySneeze);
         const wasDisguiseBite = currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed;
         const timeoutMsg = wasDisguiseBite ? "被偽裝喪屍咬了一口！" : wasSneeze ? "哈啾！被噴滿臉啦！" : "等太久跑掉啦！";
@@ -4587,7 +4603,10 @@ body {
 
   function drawPatienceBar() {
     if (state !== "playing" || !currentCustomer || tutorialStep >= 0 || (activeVariantGuide && currentCustomer.variant === activeVariantGuide)) return;
-    const ratio = Math.max(0, currentCustomer.patience / currentCustomer.maxPatience);
+    // 視覺條比實際逾時提早 0.08s 歸零（壓線寬容時間）：只要畫面上還看得到紅條就一定來得及滑！
+    const grace = 0.08;
+    const visMax = Math.max(0.1, currentCustomer.maxPatience - grace);
+    const ratio = Math.max(0, Math.min(1, (currentCustomer.patience - grace) / visMax));
     const barW = 260;
     const barH = 12;
     const x = (W - barW) * 0.5;
@@ -4598,10 +4617,12 @@ body {
     ctx.roundRect(x - 4, y - 4, barW + 8, barH + 8, 10);
     ctx.fill();
 
-    ctx.fillStyle = ratio > 0.45 ? "#22c55e" : ratio > 0.22 ? "#f59e0b" : "#ef4444";
-    ctx.beginPath();
-    ctx.roundRect(x, y, barW * ratio, barH, 6);
-    ctx.fill();
+    if (ratio > 0) {
+      ctx.fillStyle = ratio > 0.45 ? "#22c55e" : ratio > 0.22 ? "#f59e0b" : "#ef4444";
+      ctx.beginPath();
+      ctx.roundRect(x, y, Math.max(6, barW * ratio), barH, 6);
+      ctx.fill();
+    }
   }
 
   function render() {
@@ -4886,6 +4907,15 @@ body {
 
   // ===== 觸控滑動 / 點擊輸入 =====
 
+  function getSwipeAction(dx, dy, threshold) {
+    const t = threshold || 38;
+    if (dy > t && Math.abs(dy) > Math.abs(dx)) return "down";
+    if (-dy > t && Math.abs(dy) > Math.abs(dx)) return "mid";
+    if (dx > t && Math.abs(dx) >= Math.abs(dy)) return "right";
+    if (dx < -t && Math.abs(dx) >= Math.abs(dy)) return "left";
+    return null;
+  }
+
   canvas.addEventListener("pointerdown", function (e) {
     if (state !== "playing") return;
     e.preventDefault();
@@ -4894,6 +4924,9 @@ body {
       id: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
+      lastDx: 0,
+      lastDy: 0,
+      customer: currentCustomer,
       startTime: performance.now()
     };
   });
@@ -4903,24 +4936,33 @@ body {
     e.preventDefault();
     const dx = e.clientX - pointerState.startX;
     const dy = e.clientY - pointerState.startY;
+    pointerState.lastDx = dx;
+    pointerState.lastDy = dy;
     dragOffsetX = Math.max(-130, Math.min(130, dx * 0.9));
     dragOffsetY = Math.max(-95, Math.min(95, dy * 0.78));
+
+    // 明確滑出 >= 58px 時立即判定（不必等放開手指，消除紅條壓線時的鬆手延遲）
+    if (inputGuardTimer <= 0 && pointerState.customer === currentCustomer) {
+      const committed = getSwipeAction(dx, dy, 58);
+      if (committed) {
+        pointerState = null;
+        dragOffsetX = 0;
+        dragOffsetY = 0;
+        handleDecision(committed);
+      }
+    }
   });
 
   function finishPointer(e) {
     if (!pointerState || e.pointerId !== pointerState.id) return;
     const dx = e.clientX - pointerState.startX;
     const dy = e.clientY - pointerState.startY;
+    const targetCustomer = pointerState.customer;
     pointerState = null;
 
-    if (dy > 42 && Math.abs(dy) > Math.abs(dx)) {
-      handleDecision("down");
-    } else if (-dy > 42 && Math.abs(dy) > Math.abs(dx)) {
-      handleDecision("mid");
-    } else if (dx > 44 && Math.abs(dx) >= Math.abs(dy)) {
-      handleDecision("right");
-    } else if (dx < -44 && Math.abs(dx) >= Math.abs(dy)) {
-      handleDecision("left");
+    if (targetCustomer === currentCustomer) {
+      const act = getSwipeAction(dx, dy, 38);
+      if (act) handleDecision(act);
     }
     dragOffsetX = 0;
     dragOffsetY = 0;
