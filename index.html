@@ -450,15 +450,22 @@ body {
 .secondary-btn {
   margin-top: 9px;
   width: 100%;
-  padding: 9px 14px;
+  padding: 9px 10px;
   border-radius: 12px;
   border: 2px solid #1b2233;
   background: #e2e8f0;
   color: #1e293b;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
   font-family: inherit;
+  white-space: nowrap;
+}
+
+.special-tut-btn {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
 }
 
 /* 覆蓋層卡片（漫畫風超商告示牌） */
@@ -472,6 +479,11 @@ body {
   background: rgba(12, 16, 28, 0.72);
   backdrop-filter: blur(4px);
   z-index: 25;
+}
+
+#manual-overlay,
+#ach-overlay {
+  z-index: 35;
 }
 
 .card {
@@ -543,10 +555,36 @@ body {
   box-shadow: 0 3px 0 rgba(27, 34, 51, 0.35);
 }
 
+.manual-tab.special-tab {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
 .manual-tab.special-tab.active {
   background: #d97706;
   color: #ffffff;
   border-color: #1b2233;
+}
+
+.manual-practice-btn {
+  margin-top: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid #1b2233;
+  background: #fde68a;
+  color: #78350f;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1b2233;
+  font-family: inherit;
+}
+
+.manual-practice-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #1b2233;
 }
 
 .rules-list.special-list {
@@ -786,10 +824,39 @@ body {
   text-align: left;
 }
 
+.gameover-sub-row,
+.gameover-tut-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.gameover-sub-row .manual-open-btn,
+.gameover-sub-row .ach-open-btn,
+.gameover-tut-row .secondary-btn {
+  margin-top: 0;
+}
+
+.manual-open-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 2px solid #1b2233;
+  background: #fff7ed;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
 .ach-open-btn {
   margin-top: 8px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 11px;
   border: 2px solid #1b2233;
   background: #fef3c7;
@@ -798,6 +865,7 @@ body {
   font-weight: 900;
   cursor: pointer;
   font-family: inherit;
+  white-space: nowrap;
 }
 
 .ach-progress-wrap {
@@ -1043,6 +1111,8 @@ body {
   .rule-row { font-size: 11.5px; }
   .hero-title { font-size: 30px; }
   .dock-btn { font-size: 12.5px; padding: 9px 8px; }
+  .gameover-sub-row button,
+  .gameover-tut-row button { font-size: 11.5px; padding: 8px 6px; }
 }
 
 /* ===== 開始畫面：活起來的超商櫃檯＋無縫進場 ===== */
@@ -1358,7 +1428,7 @@ body {
 
         <div class="manual-tabs" role="tablist">
           <button type="button" class="manual-tab active" data-mtab="basic">基礎客人 (4)</button>
-          <button type="button" class="manual-tab special-tab" data-mtab="special">✨ 隱藏客人 (3)</button>
+          <button type="button" class="manual-tab special-tab" data-mtab="special">✨ 特殊喪屍 (3)</button>
         </div>
 
         <div id="manual-panel-basic" class="rules-list">
@@ -1447,6 +1517,8 @@ body {
               <div class="rule-reward">獎勵：反殺營業額 ×3.0 ＋ 2 連擊</div>
             </div>
           </div>
+
+          <button id="manual-practice-special-btn" class="manual-practice-btn" type="button">🎯 實戰練習 3 隻特殊喪屍（不扣星）</button>
         </div>
 
         <button id="manual-close-btn" class="primary-btn" type="button">我知道了！</button>
@@ -1494,8 +1566,14 @@ body {
         <div id="new-ach-strip" class="new-ach-strip hidden"></div>
 
         <button id="restart-btn" class="primary-btn" type="button">再玩一次</button>
-        <button id="gameover-ach-btn" class="ach-open-btn" type="button">🏆 店長勳章（0 / 12）</button>
-        <button id="replay-tut-btn" class="secondary-btn" type="button">重看 4 步新手教學</button>
+        <div class="gameover-sub-row">
+          <button id="gameover-manual-btn" class="manual-open-btn" type="button">📖 員工手冊</button>
+          <button id="gameover-ach-btn" class="ach-open-btn" type="button">🏆 勳章 0/18</button>
+        </div>
+        <div class="gameover-tut-row">
+          <button id="replay-tut-btn" class="secondary-btn" type="button">重看 4 步教學</button>
+          <button id="replay-special-tut-btn" class="secondary-btn special-tut-btn" type="button">✨ 特殊喪屍教學</button>
+        </div>
       </div>
     </div>
 
@@ -2290,10 +2368,13 @@ body {
   const tutStepEl = document.getElementById("tut-step");
   const tutMsgEl = document.getElementById("tut-msg");
   const replayTutBtn = document.getElementById("replay-tut-btn");
+  const replaySpecialTutBtn = document.getElementById("replay-special-tut-btn");
 
   const startOverlay = document.getElementById("start-overlay");
   const startBtn = document.getElementById("start-btn");
   const startManualBtn = document.getElementById("start-manual-btn");
+  const gameoverManualBtn = document.getElementById("gameover-manual-btn");
+  const manualPracticeSpecialBtn = document.getElementById("manual-practice-special-btn");
   const startBestPillEl = document.getElementById("start-best-pill");
   const startTipEl = document.getElementById("start-tip");
   const manualOverlay = document.getElementById("manual-overlay");
@@ -2344,16 +2425,47 @@ body {
   const manualTabBtns = Array.prototype.slice.call(document.querySelectorAll(".manual-tab"));
   const manualPanelBasic = document.getElementById("manual-panel-basic");
   const manualPanelSpecial = document.getElementById("manual-panel-special");
+  function selectManualTab(target) {
+    const tab = target === "special" ? "special" : "basic";
+    for (let j = 0; j < manualTabBtns.length; j++) {
+      manualTabBtns[j].classList.toggle("active", manualTabBtns[j].getAttribute("data-mtab") === tab);
+    }
+    if (manualPanelBasic) manualPanelBasic.classList.toggle("hidden", tab !== "basic");
+    if (manualPanelSpecial) manualPanelSpecial.classList.toggle("hidden", tab !== "special");
+  }
+  function openManualModal(defaultTab) {
+    selectManualTab(defaultTab || "basic");
+    manualOverlay.classList.remove("hidden");
+  }
   for (let mt = 0; mt < manualTabBtns.length; mt++) {
     manualTabBtns[mt].addEventListener("click", function () {
-      const target = this.getAttribute("data-mtab");
-      for (let j = 0; j < manualTabBtns.length; j++) {
-        manualTabBtns[j].classList.toggle("active", manualTabBtns[j].getAttribute("data-mtab") === target);
-      }
-      if (manualPanelBasic) manualPanelBasic.classList.toggle("hidden", target !== "basic");
-      if (manualPanelSpecial) manualPanelSpecial.classList.toggle("hidden", target !== "special");
+      selectManualTab(this.getAttribute("data-mtab"));
     });
   }
+
+  const SPECIAL_TUTORIAL_STEPS = [
+    {
+      variant: "allergy",
+      type: "hungry",
+      line: "鼻子超癢…哈啊！",
+      allergySneeze: true,
+      hitsLeft: 1
+    },
+    {
+      variant: "bass",
+      type: "rude",
+      line: "動次動次…聽不見！",
+      allergySneeze: false,
+      hitsLeft: 3
+    },
+    {
+      variant: "disguise",
+      type: "hungry",
+      line: "茶葉蛋…嘿嘿嘿…",
+      allergySneeze: false,
+      hitsLeft: 1
+    }
+  ];
 
   const TUTORIAL_STEPS = [
     {
@@ -2400,8 +2512,12 @@ body {
     } catch (e) {}
   }
 
-  let tutorialStep = -1; // 0~3 為教學中，-1 為正式遊玩
+  let tutorialStep = -1; // 0~3 為基礎教學中，-1 為非基礎教學
+  let specialTutStep = -1; // 0~2 為特殊喪屍教學中，-1 為非特殊教學
   let hasDoneTutorial = loadTutorialDone();
+  function isInSpecialTutorial() {
+    return specialTutStep >= 0 && specialTutStep < SPECIAL_TUTORIAL_STEPS.length;
+  }
 
   function loadSeenVariants() {
     try {
@@ -2501,6 +2617,7 @@ body {
   let inputGuardTimer = 0; // 換人／失誤後防誤觸保護窗（秒）
   let dyingTimer = 0; // 最後一顆星歸零後停頓顯示死因再彈結算（秒）
   let lastFailReason = "";
+  let lastFailVariant = null;
 
   let currentCustomer = null;
   let exitingCustomers = [];
@@ -2592,7 +2709,7 @@ body {
     const cnt = getUnlockedCount();
     const total = ACHIEVEMENTS.length;
     startAchBtn.textContent = "🏆 勳章 " + cnt + "/" + total;
-    gameoverAchBtn.textContent = "🏆 店長勳章（" + cnt + " / " + total + "）";
+    gameoverAchBtn.textContent = "🏆 勳章 " + cnt + "/" + total;
   }
 
   function updateStartMeta() {
@@ -2818,10 +2935,12 @@ body {
       return;
     }
 
-    // 2. 隱藏客人「首次遭遇」免扣星即時教學橫幅
+    // 2. 特殊喪屍「教學模式」或「首次遭遇」免扣星即時教學橫幅
     if (state === "playing" && currentCustomer && activeVariantGuide && currentCustomer.variant === activeVariantGuide) {
       const c = currentCustomer;
-      let title = "✨ 隱藏客人首遇（不扣星）";
+      let title = isInSpecialTutorial()
+        ? "✨ 特殊喪屍教學 " + (specialTutStep + 1) + " / " + SPECIAL_TUTORIAL_STEPS.length + "（不扣星）"
+        : "✨ 特殊喪屍首遇（不扣星）";
       let msg = "";
       let hi = null;
 
@@ -2892,6 +3011,31 @@ body {
         bobPhase: 0
       };
       if (t.type === "sneeze") audio.playInhale();
+      dragOffsetX = 0;
+      dragOffsetY = 0;
+      updateTutorialUI();
+      return;
+    }
+
+    if (isInSpecialTutorial()) {
+      const s = SPECIAL_TUTORIAL_STEPS[specialTutStep];
+      currentCustomer = {
+        type: s.type,
+        variant: s.variant,
+        line: s.line,
+        patience: 99,
+        maxPatience: 99,
+        hitsLeft: s.hitsLeft,
+        isUrgent: false,
+        disguiseRevealed: false,
+        bassStage: 0,
+        allergySneeze: !!s.allergySneeze,
+        enterAnim: 1.0,
+        bobPhase: 0
+      };
+      activeVariantGuide = s.variant;
+      if (s.allergySneeze) audio.playInhale();
+      pointerState = null;
       dragOffsetX = 0;
       dragOffsetY = 0;
       updateTutorialUI();
@@ -2973,7 +3117,7 @@ body {
     updateTutorialUI();
   }
 
-  function resetGame(withTutorial) {
+  function resetGame(tutorialMode) {
     score = 0;
     servedCount = 0;
     sneezeDodgedCount = 0;
@@ -3000,7 +3144,9 @@ body {
     inputGuardTimer = 0;
     dyingTimer = 0;
     lastFailReason = "";
-    tutorialStep = withTutorial ? 0 : -1;
+    lastFailVariant = null;
+    tutorialStep = tutorialMode === "basic" ? 0 : -1;
+    specialTutStep = tutorialMode === "special" ? 0 : -1;
     activeVariantGuide = null;
 
     exitingCustomers = [];
@@ -3017,12 +3163,16 @@ body {
     spawnCustomer();
   }
 
-  function startGame(forceTutorial) {
+  function startGame(tutorialMode) {
     audio.unlock();
     const fromStart = state === "title";
     const prevIdleCustomer = fromStart ? currentCustomer : null;
-    const runTut = forceTutorial === true ? true : !hasDoneTutorial;
-    resetGame(runTut);
+    const mode = tutorialMode === "special"
+      ? "special"
+      : (tutorialMode === true || tutorialMode === "basic" || !hasDoneTutorial)
+        ? "basic"
+        : "none";
+    resetGame(mode);
 
     // 無縫進場：讓開始畫面待機客人順暢側滑退場，接棒第一位正式客人
     if (prevIdleCustomer) {
@@ -3074,6 +3224,7 @@ body {
 
   function triggerGameOver(reason) {
     lastFailReason = reason || "評價星歸零";
+    lastFailVariant = (currentCustomer && currentCustomer.variant) ? currentCustomer.variant : null;
     state = "dying";
     dyingTimer = 0.55;
     hurtFlash = 1.0;
@@ -3313,9 +3464,11 @@ body {
         c.enterAnim = 0.25;
         duckAnim = 1.0;
         mistAnim = 1.0;
-        sneezeDodgedCount += 1;
-        combo += 1;
-        if (combo > maxCombo) maxCombo = combo;
+        if (!isInSpecialTutorial()) {
+          sneezeDodgedCount += 1;
+          combo += 1;
+          if (combo > maxCombo) maxCombo = combo;
+        }
         audio.playSneeze(true);
         spawnProp("down");
         spawnBurst(W * 0.5, 340, "#e0f2fe", 14);
@@ -3327,8 +3480,10 @@ body {
           life: 0.85,
           maxLife: 0.85
         });
-        updateHUD();
-        popCombo();
+        if (!isInSpecialTutorial()) {
+          updateHUD();
+          popCombo();
+        }
         dragOffsetX = 0;
         dragOffsetY = 0;
         updateTutorialUI();
@@ -3405,7 +3560,7 @@ body {
         c.hitsLeft -= 1;
         c.bassStage = 3 - c.hitsLeft; // 1: 左耳罩飛出(黃波) | 2: 右耳罩飛出(紅警報)
         c.patience = Math.min(c.maxPatience, c.patience + 0.65);
-        score += 20;
+        if (!isInSpecialTutorial()) score += 20;
         c.enterAnim = 0.4;
         c.line = c.bassStage === 1 ? "咦？左耳沒聲音了！" : "喂！我的重低音耳機！！";
         audio.playBassHit(c.bassStage);
@@ -3427,7 +3582,7 @@ body {
         floatTexts.push({
           x: W * 0.5,
           y: 295,
-          text: (c.bassStage === 1 ? "左耳罩飛了！" : "右耳罩飛了！") + " +20",
+          text: (c.bassStage === 1 ? "左耳罩飛了！" : "右耳罩飛了！") + (isInSpecialTutorial() ? "" : " +20"),
           color: c.bassStage === 1 ? "#fde047" : "#fb7185",
           life: 0.72,
           maxLife: 0.72
@@ -3470,100 +3625,106 @@ body {
         return;
       }
 
-      servedCount += 1;
-      careerStats.totalServed += 1;
-      if (c.variant && !seenVariants[c.variant]) {
-        seenVariants[c.variant] = true;
-        saveSeenVariants();
-      }
-      activeVariantGuide = null;
-      if (c.type === "rude") careerStats.totalSwept = (careerStats.totalSwept || 0) + 1;
-      saveCareerStats();
-      const prevCombo = combo;
-      combo += comboAdd;
-      if (combo > maxCombo) maxCombo = combo;
-      if (c.type === "sneeze") sneezeDodgedCount += 1;
-      if (c.type === "human") coffeeServedCount += 1;
-      if (c.patience / c.maxPatience >= 0.75) fastServeCount += 1;
+      const inSpecialTut = isInSpecialTutorial();
+      let gain = 0;
+      let feverMult = 1.0;
 
-      // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出（相容 +2 連擊跨過門檻）
-      const milestones = [10, 20, 30, 50];
-      let hitMilestone = 0;
-      for (let m = 0; m < milestones.length; m++) {
-        if (prevCombo < milestones[m] && combo >= milestones[m]) hitMilestone = milestones[m];
-      }
-      if (hitMilestone) {
-        const isSuper = hitMilestone >= 20;
-        feverFlash = 1.0;
-        audio.playFeverUp(isSuper ? 2 : 1);
-        spawnShockwave(W * 0.5, 360, isSuper ? "#f472b6" : "#fde047", 250);
-        spawnBurst(W * 0.5, 350, isSuper ? "#f472b6" : "#fde047", 26, true);
-        floatTexts.push({
-          x: W * 0.5,
-          y: 215,
-          text: hitMilestone === 10 ? "🔥 FEVER ×1.5！" : hitMilestone === 20 ? "⚡ SUPER FEVER ×2.0！" : hitMilestone === 30 ? "✨ 30 連擊神手！" : "👑 50 連擊傳說！",
-          color: isSuper ? "#f9a8d4" : "#fde047",
-          scale: 1.28,
-          life: 1.35,
-          maxLife: 1.35
-        });
-      }
+      if (!inSpecialTut) {
+        servedCount += 1;
+        careerStats.totalServed += 1;
+        if (c.variant && !seenVariants[c.variant]) {
+          seenVariants[c.variant] = true;
+          saveSeenVariants();
+        }
+        activeVariantGuide = null;
+        if (c.type === "rude") careerStats.totalSwept = (careerStats.totalSwept || 0) + 1;
+        saveCareerStats();
+        const prevCombo = combo;
+        combo += comboAdd;
+        if (combo > maxCombo) maxCombo = combo;
+        if (c.type === "sneeze") sneezeDodgedCount += 1;
+        if (c.type === "human") coffeeServedCount += 1;
+        if (c.patience / c.maxPatience >= 0.75) fastServeCount += 1;
 
-      // 滿 15 連擊「店長表揚」回復 1 顆評價星（上限 3 顆）
-      if (Math.floor(combo / 15) > Math.floor(prevCombo / 15) && stars < MAX_STARS) {
-        stars += 1;
-        renderStarsHUD();
-        floatTexts.push({
-          x: W * 0.5,
-          y: 255,
-          text: "店長表揚 ★+1！",
-          color: "#ffe07d",
-          life: 1.35,
-          maxLife: 1.35
-        });
-      }
+        // 連擊進入 FEVER / SUPER FEVER 里程碑爽感演出（相容 +2 連擊跨過門檻）
+        const milestones = [10, 20, 30, 50];
+        let hitMilestone = 0;
+        for (let m = 0; m < milestones.length; m++) {
+          if (prevCombo < milestones[m] && combo >= milestones[m]) hitMilestone = milestones[m];
+        }
+        if (hitMilestone) {
+          const isSuper = hitMilestone >= 20;
+          feverFlash = 1.0;
+          audio.playFeverUp(isSuper ? 2 : 1);
+          spawnShockwave(W * 0.5, 360, isSuper ? "#f472b6" : "#fde047", 250);
+          spawnBurst(W * 0.5, 350, isSuper ? "#f472b6" : "#fde047", 26, true);
+          floatTexts.push({
+            x: W * 0.5,
+            y: 215,
+            text: hitMilestone === 10 ? "🔥 FEVER ×1.5！" : hitMilestone === 20 ? "⚡ SUPER FEVER ×2.0！" : hitMilestone === 30 ? "✨ 30 連擊神手！" : "👑 50 連擊傳說！",
+            color: isSuper ? "#f9a8d4" : "#fde047",
+            scale: 1.28,
+            life: 1.35,
+            maxLife: 1.35
+          });
+        }
 
-      // 越快處理分數越高＋FEVER 倍率＋隱藏客人特殊倍率加成
-      const speedBonus = Math.round((c.patience / c.maxPatience) * 5);
-      const comboBonus = Math.min(20, combo);
-      const baseGain = 10 + comboBonus + speedBonus + (c.isUrgent ? 5 : 0);
-      const feverMult = getFeverMult();
-      const gain = Math.round(baseGain * feverMult * scoreMult);
-      score += gain;
+        // 滿 15 連擊「店長表揚」回復 1 顆評價星（上限 3 顆）
+        if (Math.floor(combo / 15) > Math.floor(prevCombo / 15) && stars < MAX_STARS) {
+          stars += 1;
+          renderStarsHUD();
+          floatTexts.push({
+            x: W * 0.5,
+            y: 255,
+            text: "店長表揚 ★+1！",
+            color: "#ffe07d",
+            life: 1.35,
+            maxLife: 1.35
+          });
+        }
 
-      // 成就解鎖檢查（入門 / 進階 / 高手 / 傳說）
-      if (servedCount >= 15) unlockAchievement("first_shift");
-      if (combo >= 20) unlockAchievement("combo_20");
-      if (servedCount >= 40 && !hadMistake) unlockAchievement("perfect_40");
-      if (combo >= 50) unlockAchievement("combo_50");
-      if (sneezeDodgedCount >= 15) unlockAchievement("sneeze_15");
-      if (fastServeCount >= 25) unlockAchievement("speed_demon_25");
-      if (score >= 3000) unlockAchievement("score_3000");
-      if (servedCount >= 80) unlockAchievement("dawn_80");
-      if (combo >= 85) unlockAchievement("combo_85");
-      if (servedCount >= 70 && !hadMistake) unlockAchievement("perfect_70");
-      if (score >= 6000) unlockAchievement("score_6000");
-      if (coffeeServedCount >= 20) unlockAchievement("coffee_hero_20");
-      if (combo >= 120) unlockAchievement("combo_120");
-      if (score >= 10000) unlockAchievement("score_10000");
-      if (careerStats.totalServed >= 500) unlockAchievement("total_served_500");
-      if (careerStats.totalSwept >= 150) unlockAchievement("total_swept_150");
+        // 越快處理分數越高＋FEVER 倍率＋隱藏客人特殊倍率加成
+        const speedBonus = Math.round((c.patience / c.maxPatience) * 5);
+        const comboBonus = Math.min(20, combo);
+        const baseGain = 10 + comboBonus + speedBonus + (c.isUrgent ? 5 : 0);
+        feverMult = getFeverMult();
+        gain = Math.round(baseGain * feverMult * scoreMult);
+        score += gain;
 
-      // 檢查是否進入下一時段
-      for (let i = SHIFTS.length - 1; i >= 0; i--) {
-        if (servedCount >= SHIFTS[i].minServed) {
-          if (shiftIdx !== i) {
-            shiftIdx = i;
-            floatTexts.push({
-              x: W * 0.5,
-              y: 175,
-              text: "進入 " + SHIFTS[i].name + "！",
-              color: "#ffe07d",
-              life: 1.3,
-              maxLife: 1.3
-            });
+        // 成就解鎖檢查（入門 / 進階 / 高手 / 傳說）
+        if (servedCount >= 15) unlockAchievement("first_shift");
+        if (combo >= 20) unlockAchievement("combo_20");
+        if (servedCount >= 40 && !hadMistake) unlockAchievement("perfect_40");
+        if (combo >= 50) unlockAchievement("combo_50");
+        if (sneezeDodgedCount >= 15) unlockAchievement("sneeze_15");
+        if (fastServeCount >= 25) unlockAchievement("speed_demon_25");
+        if (score >= 3000) unlockAchievement("score_3000");
+        if (servedCount >= 80) unlockAchievement("dawn_80");
+        if (combo >= 85) unlockAchievement("combo_85");
+        if (servedCount >= 70 && !hadMistake) unlockAchievement("perfect_70");
+        if (score >= 6000) unlockAchievement("score_6000");
+        if (coffeeServedCount >= 20) unlockAchievement("coffee_hero_20");
+        if (combo >= 120) unlockAchievement("combo_120");
+        if (score >= 10000) unlockAchievement("score_10000");
+        if (careerStats.totalServed >= 500) unlockAchievement("total_served_500");
+        if (careerStats.totalSwept >= 150) unlockAchievement("total_swept_150");
+
+        // 檢查是否進入下一時段
+        for (let i = SHIFTS.length - 1; i >= 0; i--) {
+          if (servedCount >= SHIFTS[i].minServed) {
+            if (shiftIdx !== i) {
+              shiftIdx = i;
+              floatTexts.push({
+                x: W * 0.5,
+                y: 175,
+                text: "進入 " + SHIFTS[i].name + "！",
+                color: "#ffe07d",
+                life: 1.3,
+                maxLife: 1.3
+              });
+            }
+            break;
           }
-          break;
         }
       }
 
@@ -3650,6 +3811,26 @@ body {
           maxLife: 1.05
         });
       }
+      if (inSpecialTut) {
+        activeVariantGuide = null;
+        specialTutStep += 1;
+        if (specialTutStep >= SPECIAL_TUTORIAL_STEPS.length) {
+          specialTutStep = -1;
+          floatTexts.push({
+            x: W * 0.5,
+            y: 230,
+            text: "學會特殊喪屍了！正式開張！",
+            color: "#6ee7b7",
+            scale: 1.12,
+            life: 1.35,
+            maxLife: 1.35
+          });
+        }
+        inputGuardTimer = 0.14;
+        spawnCustomer();
+        return;
+      }
+
       floatTexts.push({
         x: W * 0.5,
         y: 315,
@@ -4061,7 +4242,7 @@ body {
       ctx.save();
       if (isSneeze && !reactLine) {
         // 誇張吸氣膨脹＋後仰蓄力動作！
-        const charge = tutorialStep >= 0 ? 0.55 : Math.max(0, 1 - c.patience / c.maxPatience);
+        const charge = (tutorialStep >= 0 || (activeVariantGuide && c.variant === activeVariantGuide)) ? 0.55 : Math.max(0, 1 - c.patience / c.maxPatience);
         const swell = 1 + charge * 0.16 + Math.sin(elapsed * 18) * 0.045;
         const lean = -0.07 - charge * 0.08;
         ctx.rotate(lean);
@@ -4233,7 +4414,7 @@ body {
       ctx.fillStyle = "#ffffff";
       ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
       ctx.fillText(bLabel, bw * 0.5 - 1, -bh * 0.5 - 4);
-    } else if (state === "playing" && !reactLine && isSneeze && tutorialStep >= 0) {
+    } else if (state === "playing" && !reactLine && isSneeze && (tutorialStep >= 0 || (activeVariantGuide && c.variant === activeVariantGuide))) {
       ctx.fillStyle = "#6366f1";
       ctx.strokeStyle = "#182130";
       ctx.lineWidth = 2.5;
@@ -4619,7 +4800,13 @@ body {
 
   startBtn.addEventListener("click", function () { startGame(false); });
   restartBtn.addEventListener("click", function () { startGame(false); });
-  replayTutBtn.addEventListener("click", function () { startGame(true); });
+  replayTutBtn.addEventListener("click", function () { startGame("basic"); });
+  if (replaySpecialTutBtn) {
+    replaySpecialTutBtn.addEventListener("click", function () { startGame("special"); });
+  }
+  if (manualPracticeSpecialBtn) {
+    manualPracticeSpecialBtn.addEventListener("click", function () { startGame("special"); });
+  }
 
   function openAchModal() {
     renderAchModal();
@@ -4641,8 +4828,13 @@ body {
   }
 
   startManualBtn.addEventListener("click", function () {
-    manualOverlay.classList.remove("hidden");
+    openManualModal("basic");
   });
+  if (gameoverManualBtn) {
+    gameoverManualBtn.addEventListener("click", function () {
+      openManualModal(lastFailVariant || servedCount >= 15 ? "special" : "basic");
+    });
+  }
   manualCloseBtn.addEventListener("click", function () {
     manualOverlay.classList.add("hidden");
   });
