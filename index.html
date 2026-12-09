@@ -1534,7 +1534,7 @@ body {
                 <span class="pill pill-gold">↑ 掃飛</span>
               </div>
               <div class="rule-desc">戴耳機沉浸聽歌！照方向依序打飛耳罩再掃飛。</div>
-              <div class="rule-reward">獎勵：+40 小費 ＋ 營業額 ×2.5</div>
+              <div class="rule-reward">獎勵：+40 加分 ＋ 營業額 ×2.5</div>
             </div>
           </div>
 
@@ -1627,7 +1627,7 @@ body {
         </div>
         <div class="ach-tabs" role="tablist">
           <button type="button" class="ach-tab active" data-filter="all">全部</button>
-          <button type="button" class="ach-tab" data-filter="todo">未達成</button>
+          <button type="button" class="ach-tab" data-filter="locked">未達成</button>
           <button type="button" class="ach-tab" data-filter="done">✓ 已達成</button>
         </div>
         <div id="ach-grid" class="ach-grid"></div>
@@ -2870,7 +2870,7 @@ body {
       const f = btn.getAttribute("data-filter");
       btn.classList.toggle("active", f === achFilter);
       if (f === "all") btn.textContent = "全部 (" + total + ")";
-      else if (f === "todo") btn.textContent = "未達成 (" + (total - cnt) + ")";
+      else if (f === "locked") btn.textContent = "未達成 (" + (total - cnt) + ")";
       else if (f === "done") btn.textContent = "✓ 已達成 (" + cnt + ")";
     }
 
@@ -2880,7 +2880,7 @@ body {
       const a = ACHIEVEMENTS[i];
       const ok = !!unlockedAch[a.id];
       if (achFilter === "done" && !ok) continue;
-      if (achFilter === "todo" && ok) continue;
+      if (achFilter === "locked" && ok) continue;
       shown += 1;
 
       const tier = TIER_META[a.tier] || TIER_META.bronze;
@@ -3017,7 +3017,38 @@ body {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  function setActionBtnLabel(btn, emoji, title, sub) {
+    const eEl = btn.querySelector(".act-emoji");
+    const tEl = btn.querySelector(".act-title");
+    const sEl = btn.querySelector(".act-sub");
+    if (eEl && eEl.textContent !== emoji) eEl.textContent = emoji;
+    if (tEl && tEl.textContent !== title) tEl.textContent = title;
+    if (sEl && sEl.textContent !== sub) sEl.textContent = sub;
+  }
+
+  function updateActionBarLabels() {
+    if (state === "playing" && currentCustomer && currentCustomer.variant === "bass") {
+      setActionBtnLabel(btnLeft,  "🎧", "打左耳", "← 第1步");
+      setActionBtnLabel(btnMid,   "🧹", "掃飛他", "↑ 第3步");
+      setActionBtnLabel(btnDown,  "🙈", "躲櫃檯", "↓ 噴嚏");
+      setActionBtnLabel(btnRight, "🎧", "打右耳", "第2步 →");
+      return;
+    }
+    if (state === "playing" && currentCustomer && currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed) {
+      setActionBtnLabel(btnLeft,  "⚡", "反殺！", "← 快反擊");
+      setActionBtnLabel(btnMid,   "☕", "熱美式", "↑ 活人");
+      setActionBtnLabel(btnDown,  "🙈", "躲櫃檯", "↓ 噴嚏");
+      setActionBtnLabel(btnRight, "🍙", "給宵夜", "乖巧 →");
+      return;
+    }
+    setActionBtnLabel(btnLeft,  "🧹", "趕出去", "← 暴躁");
+    setActionBtnLabel(btnMid,   "☕", "熱美式", "↑ 活人");
+    setActionBtnLabel(btnDown,  "🙈", "躲櫃檯", "↓ 噴嚏");
+    setActionBtnLabel(btnRight, "🍙", "給宵夜", "乖巧 →");
+  }
+
   function updateTutorialUI() {
+    updateActionBarLabels();
     btnLeft.classList.remove("tut-highlight", "tut-dim");
     btnMid.classList.remove("tut-highlight", "tut-dim");
     btnDown.classList.remove("tut-highlight", "tut-dim");
@@ -3069,7 +3100,7 @@ body {
         }
       } else if (c.variant === "disguise") {
         if (!c.disguiseRevealed) {
-          msg = "😈 眼角閃紅光＝偽裝喪屍！先 → 誘敵再 ← 反殺賺 3 倍（直接 ← 也行）";
+          msg = "😈 眼角閃紅光＝偽裝喪屍！先 → 誘敵再 ← 反殺拿 3 倍分（直接 ← 也行）";
           hi = "right";
         } else {
           msg = "⚡ 原形畢露！趁現在立刻 ← 左滑反殺！";
@@ -3790,7 +3821,7 @@ body {
           });
         }
 
-        // 越快處理分數越高＋FEVER 倍率＋隱藏客人特殊倍率加成
+        // 越快處理分數越高＋FEVER 加成＋隱藏客人特殊加成
         const speedBonus = Math.round((c.patience / c.maxPatience) * 5);
         const comboBonus = Math.min(20, combo);
         const baseGain = 10 + comboBonus + speedBonus + (c.isUrgent ? 5 : 0);
@@ -4341,90 +4372,69 @@ body {
     }
   }
 
-  // 關東煮／茶葉蛋鍋＋熱咖啡機動態上升熱煙（開始畫面與遊戲中皆持續飄動）
+  // 關東煮／茶葉蛋鍋＋熱咖啡機柔霧上升熱氣（純柔邊漸層、不生硬線條，與手繪背景自然融合）
   const ODEN_STEAM_PUFFS = [
-    { x: 56,  y: 598, rise: 138, speed: 0.31, phase: 0.00, r0: 11, r1: 30, amp: 13 },
-    { x: 78,  y: 576, rise: 146, speed: 0.27, phase: 0.28, r0: 12, r1: 34, amp: 15 },
-    { x: 102, y: 596, rise: 142, speed: 0.34, phase: 0.54, r0: 10, r1: 28, amp: 12 },
-    { x: 128, y: 574, rise: 152, speed: 0.29, phase: 0.15, r0: 13, r1: 36, amp: 16 },
-    { x: 150, y: 594, rise: 140, speed: 0.33, phase: 0.72, r0: 11, r1: 30, amp: 14 },
-    { x: 168, y: 578, rise: 132, speed: 0.28, phase: 0.43, r0: 10, r1: 27, amp: 12 },
-    { x: 68,  y: 586, rise: 128, speed: 0.36, phase: 0.86, r0: 9,  r1: 26, amp: 11 },
-    { x: 118, y: 584, rise: 148, speed: 0.25, phase: 0.62, r0: 12, r1: 34, amp: 15 },
-    { x: 142, y: 582, rise: 136, speed: 0.32, phase: 0.08, r0: 10, r1: 29, amp: 13 },
-    { x: 88,  y: 592, rise: 134, speed: 0.30, phase: 0.38, r0: 10, r1: 28, amp: 12 }
-  ];
-  const ODEN_STEAM_RIBBONS = [
-    { x: 64,  y: 588, h: 122, speed: 2.1, phase: 0.4, amp: 11, width: 10 },
-    { x: 104, y: 582, h: 134, speed: 1.8, phase: 2.1, amp: 13, width: 12 },
-    { x: 146, y: 580, h: 128, speed: 2.3, phase: 3.8, amp: 12, width: 11 },
-    { x: 168, y: 586, h: 112, speed: 1.9, phase: 5.0, amp: 9,  width: 9  }
+    { x: 64,  y: 578, rise: 108, speed: 0.19, phase: 0.00, r0: 14, r1: 36, amp: 9,  peak: 0.15 },
+    { x: 96,  y: 572, rise: 118, speed: 0.17, phase: 0.34, r0: 16, r1: 42, amp: 11, peak: 0.16 },
+    { x: 132, y: 570, rise: 122, speed: 0.21, phase: 0.67, r0: 15, r1: 40, amp: 10, peak: 0.16 },
+    { x: 158, y: 576, rise: 104, speed: 0.18, phase: 0.18, r0: 13, r1: 34, amp: 8,  peak: 0.14 },
+    { x: 80,  y: 582, rise: 112, speed: 0.22, phase: 0.52, r0: 14, r1: 38, amp: 10, peak: 0.14 },
+    { x: 116, y: 578, rise: 116, speed: 0.20, phase: 0.85, r0: 15, r1: 40, amp: 11, peak: 0.15 },
+    { x: 146, y: 580, rise: 108, speed: 0.16, phase: 0.42, r0: 13, r1: 35, amp: 9,  peak: 0.13 }
   ];
 
   function drawCounterSteam() {
     ctx.save();
 
-    // 1) 關東煮鍋柔和捲曲上升熱氣絲帶
-    for (let i = 0; i < ODEN_STEAM_RIBBONS.length; i++) {
-      const rb = ODEN_STEAM_RIBBONS[i];
-      const sway1 = Math.sin(elapsed * rb.speed + rb.phase) * rb.amp;
-      const sway2 = Math.cos(elapsed * (rb.speed * 0.85) + rb.phase + 1.2) * (rb.amp * 1.15);
-      const topX = rb.x + sway2 * 0.8 + 8;
-      const topY = rb.y - rb.h;
-
-      const grad = ctx.createLinearGradient(rb.x, rb.y, topX, topY);
-      grad.addColorStop(0.0, "rgba(255, 250, 236, 0)");
-      grad.addColorStop(0.22, "rgba(255, 250, 236, 0.24)");
-      grad.addColorStop(0.62, "rgba(255, 248, 232, 0.16)");
-      grad.addColorStop(1.0, "rgba(255, 250, 236, 0)");
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = rb.width;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(rb.x, rb.y);
-      ctx.bezierCurveTo(
-        rb.x + sway1, rb.y - rb.h * 0.33,
-        rb.x - sway2, rb.y - rb.h * 0.68,
-        topX, topY
-      );
-      ctx.stroke();
-    }
-
-    // 2) 關東煮鍋柔霧上升蒸氣團（連續飄散不中斷）
+    // 1) 關東煮鍋柔霧上升蒸氣（縱向拉長柔邊光霧，平緩漂浮不搶戲）
     for (let i = 0; i < ODEN_STEAM_PUFFS.length; i++) {
       const sp = ODEN_STEAM_PUFFS[i];
       const t = (elapsed * sp.speed + sp.phase) % 1;
-      const alpha = Math.sin(t * Math.PI) * 0.28;
-      if (alpha <= 0.01) continue;
-      const px = sp.x + Math.sin(t * 5.2 + sp.phase * 6.28) * sp.amp + t * 10;
+      // 平滑淡入淡出（sin^1.5 曲線讓起點與消散端毫無突兀感）
+      const env = Math.sin(t * Math.PI);
+      const alpha = env * env * sp.peak;
+      if (alpha <= 0.005) continue;
+
+      const px = sp.x + Math.sin(t * 4.4 + sp.phase * 6.28) * sp.amp + t * 6;
       const py = sp.y - t * sp.rise;
       const rad = sp.r0 + (sp.r1 - sp.r0) * t;
 
-      const rg = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
-      rg.addColorStop(0, "rgba(255, 252, 242, " + alpha.toFixed(3) + ")");
-      rg.addColorStop(0.6, "rgba(255, 249, 235, " + (alpha * 0.45).toFixed(3) + ")");
-      rg.addColorStop(1, "rgba(255, 250, 238, 0)");
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(0.88, 1.28);
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+      rg.addColorStop(0.0, "rgba(255, 250, 238, " + alpha.toFixed(3) + ")");
+      rg.addColorStop(0.38, "rgba(255, 248, 234, " + (alpha * 0.52).toFixed(3) + ")");
+      rg.addColorStop(0.72, "rgba(255, 246, 230, " + (alpha * 0.15).toFixed(3) + ")");
+      rg.addColorStop(1.0, "rgba(255, 246, 230, 0)");
       ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
-    // 3) 右側咖啡機熱美式杯微弱細煙
-    for (let c = 0; c < 3; c++) {
-      const ct = (elapsed * 0.42 + c * 0.33) % 1;
-      const ca = Math.sin(ct * Math.PI) * 0.24;
-      const cx = 366 + Math.sin(ct * 6 + c * 2.1) * 5;
-      const cy = 598 - ct * 42;
-      const cr = 6 + ct * 11;
-      const cg = ctx.createRadialGradient(cx, cy, 1, cx, cy, cr);
-      cg.addColorStop(0, "rgba(255, 250, 240, " + ca.toFixed(3) + ")");
-      cg.addColorStop(1, "rgba(255, 250, 240, 0)");
+    // 2) 右側咖啡機熱美式杯微弱細霧
+    for (let c = 0; c < 2; c++) {
+      const ct = (elapsed * 0.26 + c * 0.5) % 1;
+      const env = Math.sin(ct * Math.PI);
+      const ca = env * env * 0.13;
+      if (ca <= 0.005) continue;
+      const cx = 366 + Math.sin(ct * 4.5 + c * 2.4) * 4;
+      const cy = 594 - ct * 38;
+      const cr = 7 + ct * 13;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(0.85, 1.3);
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+      cg.addColorStop(0.0, "rgba(255, 250, 240, " + ca.toFixed(3) + ")");
+      cg.addColorStop(0.55, "rgba(255, 248, 236, " + (ca * 0.35).toFixed(3) + ")");
+      cg.addColorStop(1.0, "rgba(255, 248, 236, 0)");
       ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.arc(0, 0, cr, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
     ctx.restore();
@@ -4786,8 +4796,10 @@ body {
       drawCharacter(currentCustomer, 0, 0, dragOffsetX * 0.002, null, false);
       ctx.restore();
 
-      // 拖曳方向視覺提示章（四向）
+      // 拖曳方向視覺提示章（四向，重低音／偽裝反殺同步顯示對應動作文案）
       if (Math.abs(dragOffsetX) > 28 || Math.abs(dragOffsetY) > 28) {
+        const isBassNow = currentCustomer.variant === "bass";
+        const isDisguiseCounter = currentCustomer.variant === "disguise" && currentCustomer.disguiseRevealed;
         ctx.save();
         ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
         ctx.textAlign = "center";
@@ -4798,17 +4810,20 @@ body {
           ctx.fillStyle = "#a5b4fc";
           ctx.fillText("↓ 躲到櫃檯下！🙈", W * 0.5, 420);
         } else if (-dragOffsetY > Math.abs(dragOffsetX) && dragOffsetY < -28) {
-          ctx.strokeText("↑ 遞熱美式 ☕", W * 0.5, 225);
+          const upLabel = isBassNow ? "↑ 掃飛出去 🧹" : "↑ 遞熱美式 ☕";
+          ctx.strokeText(upLabel, W * 0.5, 225);
           ctx.fillStyle = "#ffe07d";
-          ctx.fillText("↑ 遞熱美式 ☕", W * 0.5, 225);
+          ctx.fillText(upLabel, W * 0.5, 225);
         } else if (dragOffsetX > 28) {
-          ctx.strokeText("給宵夜 →", W * 0.5 + 95, 240);
+          const rightLabel = isBassNow ? "打飛右耳罩 🎧 →" : "給宵夜 →";
+          ctx.strokeText(rightLabel, W * 0.5 + 95, 240);
           ctx.fillStyle = "#6ee7b7";
-          ctx.fillText("給宵夜 →", W * 0.5 + 95, 240);
+          ctx.fillText(rightLabel, W * 0.5 + 95, 240);
         } else if (dragOffsetX < -28) {
-          ctx.strokeText("← 掃把趕走", W * 0.5 - 95, 240);
+          const leftLabel = isBassNow ? "← 打飛左耳罩 🎧" : isDisguiseCounter ? "← 立刻反殺 ⚡" : "← 掃把趕走";
+          ctx.strokeText(leftLabel, W * 0.5 - 95, 240);
           ctx.fillStyle = "#ff7a6b";
-          ctx.fillText("← 掃把趕走", W * 0.5 - 95, 240);
+          ctx.fillText(leftLabel, W * 0.5 - 95, 240);
         }
         ctx.restore();
       }
