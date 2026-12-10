@@ -3424,18 +3424,18 @@ body {
       type = "hungry";
       line = pickRandom(["茶葉蛋…嘿嘿嘿…", "快靠近一點嘛…", "這飯糰…真想咬一口…", "店員看起來…好香…"]);
     } else if (servedCount >= 25 && specialRoll < 0.11) {
-      // 重低音喪屍（5%）：戴霓虹耳機，連掃 3 下打飛左右耳罩再趕走
+      // 重低音喪屍（5%）：戴霓虹耳機，單條總時間內連掃 3 下打飛左右耳罩再趕走（不重置秒數）
       variant = "bass";
       type = "rude";
       hitsLeft = 3;
-      maxPatience *= 1.38;
+      maxPatience *= 1.85;
       line = pickRandom(["動次動次…聽不見！", "重低音開最大！", "別吵我聽團啦！"]);
     } else if (servedCount >= 15 && specialRoll < 0.17) {
-      // 過敏原喪屍（6%）：進場先打噴嚏，先 ↓ 躲開再 ← 或 →
+      // 過敏原喪屍（6%）：單條總時間內先 ↓ 躲開再 ← 或 →（不重置秒數）
       variant = "allergy";
       type = Math.random() < 0.5 ? "hungry" : "rude";
       allergySneeze = true;
-      maxPatience *= 1.12;
+      maxPatience *= 1.62;
       line = pickRandom(["鼻子超癢…哈啊！", "花粉太多…要打了！", "阿…阿…啾！！"]);
       audio.playInhale();
     } else {
@@ -3449,9 +3449,9 @@ body {
         maxPatience *= 1.05;
         audio.playInhale();
       } else if (type === "rude" && servedCount >= 14 && Math.random() < 0.34) {
-        // 02:00（第 14 位）起解鎖「超黏人暴躁喪屍（需連掃 2 下）」
+        // 02:00（第 14 位）起解鎖「超黏人暴躁喪屍（單條時間內連掃 2 下，不重置秒數）」
         hitsLeft = 2;
-        maxPatience *= 1.18;
+        maxPatience *= 1.25;
       } else if (servedCount >= 24 && Math.random() < 0.28) {
         // 03:30（第 24 位）起偶爾出現急性子客人（耐心短 16%）
         isUrgent = true;
@@ -3829,8 +3829,6 @@ body {
       if (c.allergySneeze && action === "down") {
         c.allergySneeze = false;
         c.line = pickRandom(LINES[c.type]);
-        c.patience = Math.max(1.45, c.maxPatience * 0.88);
-        c.maxPatience = c.patience;
         c.enterAnim = 0.25;
         duckAnim = 1.0;
         mistAnim = 1.0;
@@ -3931,7 +3929,6 @@ body {
       if (c.variant === "bass" && c.hitsLeft > 1) {
         c.hitsLeft -= 1;
         c.bassStage = 3 - c.hitsLeft; // 1: 左耳罩飛出(bass1 錯愕) | 2: 右耳罩飛出(bass2 爆氣)
-        c.patience = Math.min(c.maxPatience, c.patience + 0.65);
         if (!isInSpecialTutorial()) score += 20;
         c.enterAnim = 0.22;
         c.hitTilt = c.bassStage === 1 ? -0.16 : 0.16;
@@ -3981,7 +3978,6 @@ body {
       if (c.hitsLeft && c.hitsLeft > 1) {
         c.wasMultiHit = true;
         c.hitsLeft -= 1;
-        c.patience = Math.min(c.maxPatience, c.patience + 0.75);
         c.line = "我不走！再掃一下試試！";
         c.enterAnim = 0.45;
         audio.playSweepOut();
@@ -5451,11 +5447,10 @@ body {
     muteIcon.textContent = muted ? "×" : "♪";
   });
 
-  // 全螢幕自動切換與手動開關
+  // 全螢幕手動開關（僅點擊全螢幕按鈕時切換）
   const fsBtn = document.getElementById("fs-btn");
   const fsIconEnter = document.getElementById("fs-icon-enter");
   const fsIconExit = document.getElementById("fs-icon-exit");
-  let autoFsDone = false;
 
   function isFullscreen() {
     return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
@@ -5490,7 +5485,6 @@ body {
   if (fsBtn) {
     fsBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      autoFsDone = true;
       if (isFullscreen()) exitFullscreen();
       else enterFullscreen();
     });
@@ -5532,16 +5526,10 @@ body {
     render();
   }
 
-  // 任意首次點擊畫面即解鎖音訊並自動進入全螢幕
-  function unlockOnFirstGesture(e) {
+  // 任意首次點擊畫面僅解鎖音訊（不自動進入全螢幕，僅透過全螢幕按鈕切換）
+  function unlockOnFirstGesture() {
     if (loadingOverlay && !loadingOverlay.classList.contains("hidden")) return;
     audio.unlock();
-    if (!autoFsDone && (!e || !fsBtn || !fsBtn.contains(e.target))) {
-      if (!isFullscreen()) enterFullscreen();
-      if (isFullscreen() || (e && e.type === "click")) {
-        autoFsDone = true;
-      }
-    }
   }
   window.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true });
   window.addEventListener("click", unlockOnFirstGesture, { passive: true });
