@@ -2689,9 +2689,9 @@ body {
   function finishAssetBoot() {
     if (artBootDone) return;
     artBootDone = true;
-    bindManualIcons();
-    resize();
-    render();
+    try { bindManualIcons(); } catch (e) {}
+    try { resize(); } catch (e) {}
+    try { render(); } catch (e) {}
     startOverlay.classList.remove("hidden");
     if (loadingOverlay) {
       loadingOverlay.classList.add("fade-out");
@@ -4628,10 +4628,10 @@ body {
     // 1) 關東煮鍋柔霧上升蒸氣（縱向拉長柔邊光霧，清楚可見且完全無生硬邊緣）
     for (let i = 0; i < ODEN_STEAM_PUFFS.length; i++) {
       const sp = ODEN_STEAM_PUFFS[i];
-      const t = (elapsed * sp.speed + sp.phase) % 1;
-      const env = Math.sin(t * Math.PI);
+      const t = (((elapsed * sp.speed + sp.phase) % 1) + 1) % 1;
+      const env = Math.max(0, Math.sin(t * Math.PI));
       const alpha = Math.pow(env, 1.25) * sp.peak;
-      if (alpha <= 0.006) continue;
+      if (!isFinite(alpha) || alpha <= 0.006) continue;
 
       const px = sp.x + Math.sin(t * 4.8 + sp.phase * 6.28) * sp.amp + t * 8;
       const py = sp.y - t * sp.rise;
@@ -4654,10 +4654,10 @@ body {
 
     // 2) 右側咖啡機熱美式杯柔霧細煙
     for (let c = 0; c < 3; c++) {
-      const ct = (elapsed * 0.34 + c * 0.33) % 1;
-      const env = Math.sin(ct * Math.PI);
+      const ct = (((elapsed * 0.34 + c * 0.33) % 1) + 1) % 1;
+      const env = Math.max(0, Math.sin(ct * Math.PI));
       const ca = Math.pow(env, 1.25) * 0.24;
-      if (ca <= 0.006) continue;
+      if (!isFinite(ca) || ca <= 0.006) continue;
       const cx = 366 + Math.sin(ct * 5.0 + c * 2.1) * 5;
       const cy = 594 - ct * 50;
       const cr = 8 + ct * 15;
@@ -5519,14 +5519,15 @@ body {
     }
   }
 
-  // 主迴圈
-  let last = performance.now();
+  // 主迴圈（首幀以 rAF 的 now 初始化，避免 Android/LINE WebView 出現 now < performance.now() 導致負 dt）
+  let last = null;
   function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    window.requestAnimationFrame(loop);
+    if (last === null) last = now;
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     update(dt);
     render();
-    window.requestAnimationFrame(loop);
   }
 
   // 任意首次點擊畫面即解鎖音訊並自動進入全螢幕
