@@ -1450,7 +1450,7 @@ body {
           <span class="label">營業額</span>
           <span id="score-val" class="score-val">0</span>
         </div>
-        <div id="shift-badge" class="shift-badge">23:00 剛交班</div>
+        <div id="shift-badge" class="shift-badge">23:00 大夜開班</div>
       </div>
 
       <div class="hud-center">
@@ -2606,7 +2606,9 @@ body {
     human_bad: "./assets/human_bad.webp",
     sneeze_ok: "./assets/sneeze_ok.webp",
     sneeze_bad: "./assets/sneeze_bad.webp",
-    disguise_reveal: "./assets/disguise_reveal.webp"
+    disguise_reveal: "./assets/disguise_reveal.webp",
+    allergy_icon: "./assets/allergy_icon.webp",
+    disguise_icon: "./assets/disguise_icon.webp"
   };
 
   const loadingOverlay = document.getElementById("loading-overlay");
@@ -2628,9 +2630,9 @@ body {
     const iconAllergy = document.getElementById("icon-allergy");
     const iconBass = document.getElementById("icon-bass");
     const iconDisguise = document.getElementById("icon-disguise");
-    if (iconAllergy) iconAllergy.src = ART_SRC.sneeze;
+    if (iconAllergy) iconAllergy.src = ART_SRC.allergy_icon;
     if (iconBass) iconBass.src = ART_SRC.bass;
-    if (iconDisguise) iconDisguise.src = ART_SRC.hungry;
+    if (iconDisguise) iconDisguise.src = ART_SRC.disguise_icon;
   }
 
   function loadSingleArt(key, maxRetries) {
@@ -2894,7 +2896,7 @@ body {
   };
 
   const SHIFTS = [
-    { name: "23:00 剛交班", minServed: 0 },
+    { name: "23:00 大夜開班", minServed: 0 },
     { name: "00:30 宵夜尖峰", minServed: 6 },
     { name: "02:00 喪屍團購", minServed: 14 },
     { name: "03:30 深夜狂潮", minServed: 24 },
