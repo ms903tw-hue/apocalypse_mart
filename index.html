@@ -4841,18 +4841,21 @@ body {
             ctx.restore();
           }
         } else if (isAllergyPhase1) {
-          // 過敏原喪屍：閃爍紅鼻頭＋飄浮黃綠色花粉／灰塵粒子
+          // 過敏原喪屍：閃爍紅鼻頭＋飄浮黃綠色花粉／灰塵粒子（依角色立繪對齊鼻頭位置）
           const nosePulse = 0.55 + 0.45 * Math.sin(elapsed * 14);
+          const noseX = isRude ? 26 : 0;
+          const noseY = isRude ? -162 : -184;
+          const noseR = (isRude ? 9 : 10) + nosePulse * (isRude ? 2.2 : 2.5);
           ctx.save();
           ctx.shadowColor = "#ef4444";
           ctx.shadowBlur = 12;
           ctx.fillStyle = "rgba(239, 68, 68, " + (0.72 + nosePulse * 0.28).toFixed(3) + ")";
           ctx.beginPath();
-          ctx.arc(0, -184, 10 + nosePulse * 2.5, 0, Math.PI * 2);
+          ctx.arc(noseX, noseY, noseR, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
           ctx.beginPath();
-          ctx.arc(-3, -187, 3, 0, Math.PI * 2);
+          ctx.arc(noseX - 3, noseY - 3, 2.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
@@ -4861,8 +4864,8 @@ body {
           for (let p = 0; p < 10; p++) {
             const ang = elapsed * (1.8 + (p % 3) * 0.5) + p * 0.63;
             const rad = 72 + (p % 4) * 18 + Math.sin(elapsed * 4 + p) * 10;
-            const px = Math.cos(ang) * rad;
-            const py = -180 + Math.sin(ang * 1.3) * (rad * 0.65);
+            const px = (isRude ? 14 : 0) + Math.cos(ang) * rad;
+            const py = (isRude ? -166 : -180) + Math.sin(ang * 1.3) * (rad * 0.65);
             ctx.fillStyle = p % 2 === 0 ? "#bef264" : "#fde047";
             ctx.beginPath();
             ctx.arc(px, py, 3.2 + (p % 3), 0, Math.PI * 2);
@@ -5447,27 +5450,68 @@ body {
     muteIcon.textContent = muted ? "×" : "♪";
   });
 
-  // 全螢幕手動開關（僅點擊全螢幕按鈕時切換）
+  // 全螢幕控制（點擊螢幕自動進入全螢幕，亦可透過右上角按鈕手動切換）
   const fsBtn = document.getElementById("fs-btn");
   const fsIconEnter = document.getElementById("fs-icon-enter");
   const fsIconExit = document.getElementById("fs-icon-exit");
+  let fsManualExit = false;
+  let fsPendingAt = 0;
 
   function isFullscreen() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
   }
 
   function enterFullscreen() {
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (isFullscreen()) return;
+    if (fsPendingAt && Date.now() - fsPendingAt < 800) return;
+    const el = document.documentElement || document.body;
+    if (!el) return;
+    const req =
+      el.requestFullscreen ||
+      el.webkitRequestFullscreen ||
+      el.mozRequestFullScreen ||
+      el.msRequestFullscreen;
     if (!req) return;
+    fsPendingAt = Date.now();
+    const clearPending = function () { fsPendingAt = 0; };
     try {
-      const p = req.call(el);
-      if (p && typeof p.catch === "function") p.catch(function () {});
-    } catch (e) {}
+      const p = req === el.requestFullscreen
+        ? req.call(el, { navigationUI: "hide" })
+        : req.call(el);
+      if (p && typeof p.then === "function") {
+        p.then(clearPending, clearPending);
+      } else {
+        clearPending();
+      }
+    } catch (e) {
+      if (req === el.requestFullscreen) {
+        try {
+          const fallback = req.call(el);
+          if (fallback && typeof fallback.then === "function") {
+            fallback.then(clearPending, clearPending);
+          } else {
+            clearPending();
+          }
+        } catch (err) {
+          clearPending();
+        }
+      } else {
+        clearPending();
+      }
+    }
   }
 
   function exitFullscreen() {
-    const ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    const ex =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
     if (!ex) return;
     try {
       const p = ex.call(document);
@@ -5477,21 +5521,36 @@ body {
 
   function syncFsIcon() {
     const fs = isFullscreen();
+    if (fs) {
+      fsManualExit = false;
+      fsPendingAt = 0;
+    }
     if (fsIconEnter) fsIconEnter.classList.toggle("hidden", fs);
     if (fsIconExit) fsIconExit.classList.toggle("hidden", !fs);
-    resize();
+    scheduleResize();
+  }
+
+  function isFsButtonEvent(e) {
+    return !!(fsBtn && e && e.target && (e.target === fsBtn || (e.target.closest && e.target.closest("#fs-btn"))));
   }
 
   if (fsBtn) {
     fsBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (isFullscreen()) exitFullscreen();
-      else enterFullscreen();
+      if (isFullscreen()) {
+        fsManualExit = true;
+        exitFullscreen();
+      } else {
+        fsManualExit = false;
+        enterFullscreen();
+      }
     });
   }
 
   document.addEventListener("fullscreenchange", syncFsIcon);
   document.addEventListener("webkitfullscreenchange", syncFsIcon);
+  document.addEventListener("mozfullscreenchange", syncFsIcon);
+  document.addEventListener("MSFullscreenChange", syncFsIcon);
   document.addEventListener("visibilitychange", function () {
     if (!audio.ctx) return;
     if (document.hidden) {
@@ -5526,15 +5585,20 @@ body {
     render();
   }
 
-  // 任意首次點擊畫面僅解鎖音訊（不自動進入全螢幕，僅透過全螢幕按鈕切換）
-  function unlockOnFirstGesture() {
-    if (loadingOverlay && !loadingOverlay.classList.contains("hidden")) return;
+  // 點擊螢幕即解鎖音訊並自動進入全螢幕（除非使用者主動點全螢幕鈕退出）
+  function handleScreenGesture(e) {
     audio.unlock();
+    if (fsManualExit || isFullscreen() || isFsButtonEvent(e)) return;
+    enterFullscreen();
   }
-  window.addEventListener("pointerdown", unlockOnFirstGesture, { passive: true });
-  window.addEventListener("click", unlockOnFirstGesture, { passive: true });
+  document.addEventListener("pointerdown", function () {
+    audio.unlock();
+  }, { capture: true, passive: true });
+  document.addEventListener("touchend", handleScreenGesture, { capture: true, passive: true });
+  document.addEventListener("click", handleScreenGesture, { capture: true, passive: true });
   window.addEventListener("keydown", function () { audio.unlock(); }, { passive: true });
 
+  syncFsIcon();
   scheduleResize();
   audio.unlock();
   updateAchButtons();
